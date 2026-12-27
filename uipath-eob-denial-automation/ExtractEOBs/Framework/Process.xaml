@@ -1,0 +1,178 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:p="http://schemas.uipath.com/workflow/activities/intelligentocr" xmlns:uisad="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DocumentClassification;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:uisad1="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap:VirtualizedContainerService.HintSize>818.4,454.4</sap:VirtualizedContainerService.HintSize>
+  <sap2010:WorkflowViewState.IdRef>ProcessTransaction_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="50">
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Runtime.InteropServices</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Windows.Forms</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DocumentClassification</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="40">
+      <AssemblyReference>Microsoft.Bcl.AsyncInterfaces</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Composition</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.ValueTuple</AssemblyReference>
+      <AssemblyReference>System.Windows.Forms</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
+      <AssemblyReference>UiPath.OCR.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+      <AssemblyReference>UiPath.DocumentProcessing.Contracts</AssemblyReference>
+      <AssemblyReference>UiPath.IntelligentOCR.StudioWeb.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Invoke major steps of the business process, which are usually implemented by multiple subworkflows.&#xA;&#xA;If a BusinessRuleException is thrown, the transaction is skipped. &#xA;If another kind of exception occurs, the current transaction can be retried. " DisplayName="Process" sap:VirtualizedContainerService.HintSize="375.2,389.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="uisad:DocumentData" Name="docType" />
+      <Variable x:TypeArguments="uisad1:IDocumentData(uisad1:DictionaryData)" Name="extraction" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="claim" />
+      <Variable x:TypeArguments="sd:DataTable" Name="lines" />
+      <Variable x:TypeArguments="x:String" Name="problems" />
+      <Variable x:TypeArguments="x:Int32" Name="lineCount" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log Message Process Start" sap:VirtualizedContainerService.HintSize="333.6,92.8" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
+    <p:ClassifyDocument ApiKey="{x:Null}" ClassifierResult="{x:Null}" DocumentObjectModel="{x:Null}" DocumentPath="{x:Null}" DocumentText="{x:Null}" DocumentTypes="{x:Null}" PersistenceId="{x:Null}" PredictionId="{x:Null}" ProjectTag="{x:Null}" ProjectVersionNumber="{x:Null}" RuntimeAssetPath="{x:Null}" RuntimeTenantUrl="{x:Null}" ClassifierId="generative_classifier" ClassifierName="Generative Classifier" DisplayName="Classify EOB document" Endpoint="https://cloud.uipath.com/defaf5f1-cf70-4c32-99cc-9cdb9d0ce2e4/75507d5f-9ded-4c6c-bd04-eee3271454f8/du_/api/framework/projects/00000000-0000-0000-0000-000000000001/classifiers/generative_classifier/classification/start?api-version=2.0" sap:VirtualizedContainerService.HintSize="416,276.8" sap2010:WorkflowViewState.IdRef="ClassifyDocument_1" MinimumConfidence="50" ProjectId="00000000-0000-0000-0000-000000000001" ProjectName="Generative Predefined" TimeoutInSeconds="3600">
+              <p:ClassifyDocument.ClassificationResults>
+                <OutArgument x:TypeArguments="uisad:DocumentData">[docType]</OutArgument>
+              </p:ClassifyDocument.ClassificationResults>
+              <p:ClassifyDocument.FileInput>
+                <InArgument x:TypeArguments="upr:IResource">[LocalResource.FromPath(in_TransactionItem)]</InArgument>
+              </p:ClassifyDocument.FileInput>
+              <p:ClassifyDocument.GptPromptWithVariables>
+                <InArgument x:TypeArguments="x:String" x:Key="eob">A healthcare Explanation of Benefits statement showing an insurance claim, member information, service dates, provider, service lines, billed amounts, allowed amounts, plan payments, patient responsibility, and adjustment codes.</InArgument>
+              </p:ClassifyDocument.GptPromptWithVariables>
+            </p:ClassifyDocument>
+    <If DisplayName="Is it an EOB?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_508">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[docType.DocumentType Is Nothing OrElse docType.DocumentType.Id &lt;&gt; &quot;eob&quot;]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_508">
+            <Throw DisplayName="Not an EOB" Exception="[New BusinessRuleException(&quot;This doesn't look like an EOB: &quot; + System.IO.Path.GetFileName(in_TransactionItem))]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_507" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <p:ExtractDocumentDataWithDocumentData x:TypeArguments="uisad1:DictionaryData" DocumentBounds="{x:Null}" DocumentObjectModel="{x:Null}" DocumentPath="{x:Null}" DocumentText="{x:Null}" ExtractorDocumentType="{x:Null}" ExtractorResult="{x:Null}" PersistenceId="{x:Null}" PredictionId="{x:Null}" ProjectTag="{x:Null}" RuntimeAssetPath="{x:Null}" RuntimeTenantUrl="{x:Null}" ActivityMajorVersion="2" ApplyAutoValidation="False" DisplayName="Extract EOB fields and tables" DocType="gpt_ixp_9" ExtractorName="gpt_ixp_9" GenerateData="False" sap:VirtualizedContainerService.HintSize="416,415.2" sap2010:WorkflowViewState.IdRef="ExtractDocumentDataWithDocumentData`1_1" ModernDocumentTypeId="00000000-0000-0000-0000-000000000000" ModernDocumentTypeName="Default" ProjectId="5cfdbdc1-144b-80b7-96fa-6aa0fffd4ab8" ProjectName="DocumentUnderstanding" ProjectVersionName="9" ProjectVersionNumber="9" TimeoutInSeconds="3600">
+              <p:ExtractDocumentDataWithDocumentData.AutoValidationConfidenceThreshold>
+                <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+                  <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="0" />
+                </InArgument>
+              </p:ExtractDocumentDataWithDocumentData.AutoValidationConfidenceThreshold>
+              <p:ExtractDocumentDataWithDocumentData.ExtractionResults>
+                <OutArgument x:TypeArguments="uisad1:IDocumentData(uisad1:DictionaryData)">[extraction]</OutArgument>
+              </p:ExtractDocumentDataWithDocumentData.ExtractionResults>
+              <p:ExtractDocumentDataWithDocumentData.FileInput>
+                <InArgument x:TypeArguments="upr:IResource">[docType]</InArgument>
+              </p:ExtractDocumentDataWithDocumentData.FileInput>
+              <p:ExtractDocumentDataWithDocumentData.GptPromptWithVariables>
+                <scg:Dictionary x:TypeArguments="x:String, InArgument(x:String)" />
+              </p:ExtractDocumentDataWithDocumentData.GptPromptWithVariables>
+            </p:ExtractDocumentDataWithDocumentData>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Copy the extracted fields out of the Document Understanding result as plain text.&#xA;// A field that can't be read is left blank, and the next step reports it.&#xA;var claim = new System.Collections.Generic.Dictionary&lt;string, string&gt;();&#xA;var lines = new System.Data.DataTable(&quot;Lines&quot;);&#xA;foreach (string name in new[] { &quot;Code&quot;, &quot;Description&quot;, &quot;Billed Amount&quot;, &quot;Allowed Amount&quot;, &quot;Paid Amount&quot;, &quot;Patient Owes&quot;, &quot;Reason Code&quot; })&#xA;    lines.Columns.Add(name, typeof(string));&#xA;&#xA;var handler = in_Extraction.Data.Handler;&#xA;var roots = handler.GetFieldGroup(&quot;Explanation of Benefits&quot;).Values;&#xA;if (roots != null &amp;&amp; roots.Length &gt; 0)&#xA;{&#xA;    var root = roots[0];&#xA;    foreach (string name in new[] { &quot;Claim Number&quot;, &quot;Member ID&quot;, &quot;Date of Service&quot;, &quot;Patient Name&quot;, &quot;Provider Name&quot; })&#xA;    {&#xA;        claim[name] = &quot;&quot;;&#xA;        try { var value = root.GetSimpleField(name).Value; if (value != null) claim[name] = value.Value ?? &quot;&quot;; } catch { }&#xA;    }&#xA;    var totals = root.GetFieldGroup(&quot;Claim Totals&quot;).Values;&#xA;    foreach (string name in new[] { &quot;Total Billed&quot;, &quot;Total Allowed&quot;, &quot;Total Paid&quot;, &quot;Total Patient Owes&quot; })&#xA;    {&#xA;        claim[name] = &quot;&quot;;&#xA;        if (totals == null || totals.Length == 0) continue;&#xA;        try { var value = totals[0].GetSimpleField(name).Value; if (value != null) claim[name] = value.Value ?? &quot;&quot;; } catch { }&#xA;    }&#xA;}&#xA;var rows = handler.GetFieldGroup(&quot;Explanation of Benefits &gt; Service Line Items&quot;).Values;&#xA;if (rows != null)&#xA;{&#xA;    foreach (var row in rows)&#xA;    {&#xA;        var copy = lines.NewRow();&#xA;        foreach (System.Data.DataColumn column in lines.Columns)&#xA;        {&#xA;            copy[column.ColumnName] = &quot;&quot;;&#xA;            try { var value = row.GetSimpleField(column.ColumnName).Value; if (value != null) copy[column.ColumnName] = value.Value ?? &quot;&quot;; } catch { }&#xA;        }&#xA;        lines.Rows.Add(copy);&#xA;    }&#xA;}&#xA;out_Claim = claim;&#xA;out_Lines = lines;&#xA;" DisplayName="Copy the extracted fields" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_509">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="uisad1:IDocumentData(uisad1:DictionaryData)" x:Key="in_Extraction">[extraction]</InArgument>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="out_Claim">[claim]</OutArgument>
+        <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_Lines">[lines]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Clean the values, check them, and write one JSON file for the dispatcher.&#xA;// Nothing is written if a check fails: out_Problems says why, and a person looks at the PDF.&#xA;var culture = System.Globalization.CultureInfo.InvariantCulture;&#xA;var problems = new System.Collections.Generic.List&lt;string&gt;();&#xA;var claim = in_Claim;&#xA;&#xA;System.Func&lt;string, decimal?&gt; Money = raw =&gt;&#xA;{&#xA;    string text = (raw ?? &quot;&quot;).Replace(&quot;USD&quot;, &quot;&quot;).Replace(&quot;$&quot;, &quot;&quot;).Replace(&quot;,&quot;, &quot;&quot;).Trim();&#xA;    bool negative = text.StartsWith(&quot;(&quot;) &amp;&amp; text.EndsWith(&quot;)&quot;);&#xA;    decimal number;&#xA;    if (!decimal.TryParse(text.Trim('(', ')'), System.Globalization.NumberStyles.Number, culture, out number)) return null;&#xA;    return negative ? -number : number;&#xA;};&#xA;System.Func&lt;string, string&gt; Field = name =&gt; claim.ContainsKey(name) ? (claim[name] ?? &quot;&quot;).Trim() : &quot;&quot;;&#xA;&#xA;foreach (string name in new[] { &quot;Claim Number&quot;, &quot;Member ID&quot;, &quot;Patient Name&quot;, &quot;Provider Name&quot; })&#xA;    if (Field(name) == &quot;&quot;) problems.Add(name + &quot; is blank&quot;);&#xA;&#xA;// The denial agent reads dates as MM/dd/yyyy, but Document Understanding returns yyyy-MM-dd.&#xA;System.DateTime serviceDate;&#xA;string dos = &quot;&quot;;&#xA;if (System.DateTime.TryParseExact(Field(&quot;Date of Service&quot;), new[] { &quot;yyyy-MM-dd&quot;, &quot;MM/dd/yyyy&quot;, &quot;M/d/yyyy&quot;, &quot;MMMM d, yyyy&quot;, &quot;MMM d, yyyy&quot; },&#xA;        culture, System.Globalization.DateTimeStyles.None, out serviceDate))&#xA;    dos = serviceDate.ToString(&quot;MM/dd/yyyy&quot;, culture);&#xA;else problems.Add(&quot;Date of Service can't be read: '&quot; + Field(&quot;Date of Service&quot;) + &quot;'&quot;);&#xA;&#xA;string[] amounts = { &quot;Billed Amount&quot;, &quot;Allowed Amount&quot;, &quot;Paid Amount&quot;, &quot;Patient Owes&quot; };&#xA;string[] keys = { &quot;billed&quot;, &quot;allowed&quot;, &quot;paid&quot;, &quot;patient_owes&quot; };&#xA;string[] totals = { &quot;Total Billed&quot;, &quot;Total Allowed&quot;, &quot;Total Paid&quot;, &quot;Total Patient Owes&quot; };&#xA;var sums = new decimal[4];&#xA;bool allRead = in_Lines.Rows.Count &gt; 0;&#xA;if (in_Lines.Rows.Count == 0) problems.Add(&quot;No service lines found&quot;);&#xA;&#xA;var lines = new Newtonsoft.Json.Linq.JArray();&#xA;for (int i = 0; i &lt; in_Lines.Rows.Count; i++)&#xA;{&#xA;    var row = in_Lines.Rows[i];&#xA;    string number = (i + 1).ToString(culture);&#xA;    var line = new Newtonsoft.Json.Linq.JObject();&#xA;    line[&quot;line&quot;] = number;&#xA;    line[&quot;code&quot;] = row[&quot;Code&quot;].ToString().Trim();&#xA;    // Document Understanding reads &quot;GI&quot; as &quot;Gl&quot; on the Acme layout, and this text goes into the note.&#xA;    line[&quot;description&quot;] = System.Text.RegularExpressions.Regex.Replace(row[&quot;Description&quot;].ToString().Trim(), @&quot;\bGl\b&quot;, &quot;GI&quot;);&#xA;    if (line[&quot;code&quot;].ToString() == &quot;&quot;) problems.Add(&quot;Line &quot; + number + &quot; has no procedure code&quot;);&#xA;    for (int a = 0; a &lt; 4; a++)&#xA;    {&#xA;        decimal? amount = Money(row[amounts[a]].ToString());&#xA;        if (amount == null) { allRead = false; problems.Add(&quot;Line &quot; + number + &quot;: &quot; + amounts[a] + &quot; can't be read&quot;); }&#xA;        else { sums[a] += amount.Value; line[keys[a]] = amount.Value.ToString(&quot;0.00&quot;, culture); }&#xA;    }&#xA;    line[&quot;reason_codes&quot;] = string.Join(&quot; &quot;, row[&quot;Reason Code&quot;].ToString().ToUpperInvariant()&#xA;        .Split(new[] { ' ', ',', ';', '\n', '\r', '\t' }, System.StringSplitOptions.RemoveEmptyEntries));&#xA;    line[&quot;dos&quot;] = dos;&#xA;    lines.Add(line);&#xA;}&#xA;&#xA;// Cross-foot: the lines have to add up to the claim totals.&#xA;if (allRead)&#xA;    for (int a = 0; a &lt; 4; a++)&#xA;    {&#xA;        decimal? total = Money(Field(totals[a]));&#xA;        if (total == null) problems.Add(totals[a] + &quot; can't be read&quot;);&#xA;        else if (System.Math.Abs(sums[a] - total.Value) &gt; 0.01m)&#xA;            problems.Add(totals[a] + &quot; is &quot; + total.Value.ToString(&quot;0.00&quot;, culture) + &quot; but the lines add up to &quot; + sums[a].ToString(&quot;0.00&quot;, culture));&#xA;    }&#xA;&#xA;if (problems.Count == 0)&#xA;{&#xA;    var header = new Newtonsoft.Json.Linq.JObject();&#xA;    header[&quot;claim_number&quot;] = Field(&quot;Claim Number&quot;);&#xA;    header[&quot;patient_name&quot;] = Field(&quot;Patient Name&quot;);&#xA;    header[&quot;member_id&quot;] = Field(&quot;Member ID&quot;);&#xA;    header[&quot;provider&quot;] = Field(&quot;Provider Name&quot;);&#xA;    var result = new Newtonsoft.Json.Linq.JObject();&#xA;    result[&quot;file&quot;] = in_FileName;&#xA;    result[&quot;claim&quot;] = header;&#xA;    result[&quot;lines&quot;] = lines;&#xA;    System.IO.Directory.CreateDirectory(in_OutputFolder);&#xA;    string path = System.IO.Path.Combine(in_OutputFolder, in_FileName + &quot;.json&quot;);&#xA;    // Write, then rename, so the dispatcher can never read half a file.&#xA;    System.IO.File.WriteAllText(path + &quot;.tmp&quot;, result.ToString(), new System.Text.UTF8Encoding(false));&#xA;    System.IO.File.Move(path + &quot;.tmp&quot;, path, true);&#xA;}&#xA;out_LineCount = in_Lines.Rows.Count;&#xA;out_Problems = string.Join(&quot;; &quot;, problems);&#xA;" DisplayName="Clean, cross-foot and save" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_510">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_FileName">[System.IO.Path.GetFileName(in_TransactionItem)]</InArgument>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Claim">[claim]</InArgument>
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_Lines">[lines]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_OutputFolder">[in_Config(&quot;ExtractedFolder&quot;).ToString]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Problems">[problems]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="out_LineCount">[lineCount]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <If DisplayName="Did it pass the checks?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_512">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[problems &lt;&gt; &quot;&quot;]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_512">
+            <Throw DisplayName="Failed the checks" Exception="[New BusinessRuleException(System.IO.Path.GetFileName(in_TransactionItem) + &quot; needs a person: &quot; + problems)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_511" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Log lines saved" sap2010:WorkflowViewState.IdRef="LogMessage_513" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[System.IO.Path.GetFileName(in_TransactionItem) + &quot;: saved &quot; + lineCount.ToString + &quot; lines&quot;]" />
+  </Sequence>
+</Activity>

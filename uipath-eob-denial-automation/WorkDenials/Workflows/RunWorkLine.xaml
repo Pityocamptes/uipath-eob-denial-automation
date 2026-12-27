@@ -1,0 +1,73 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="RunWorkLine"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Settings from Config.xlsx" Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="What to put after python, such as work_line.py --check" Name="in_Arguments" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="What the command printed" Name="out_Output" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Data</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Runs work_line.py and returns what it printed. Throws a system exception if it cannot start, prints nothing or runs too long." DisplayName="Run work_line.py" sap2010:WorkflowViewState.IdRef="Sequence_560">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_557" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] RunWorkLine &quot; + in_Arguments]" />
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Run a command in the project folder and return what it printed.&#xA;// Throws if it can't start, prints nothing, or runs too long. All of those are worth a retry.&#xA;var start = new System.Diagnostics.ProcessStartInfo(in_PythonExe, in_Arguments);&#xA;start.WorkingDirectory = in_WorkingFolder;&#xA;start.UseShellExecute = false;&#xA;start.CreateNoWindow = true;&#xA;start.RedirectStandardOutput = true;&#xA;start.RedirectStandardError = true;&#xA;start.StandardOutputEncoding = System.Text.Encoding.UTF8;&#xA;start.StandardErrorEncoding = System.Text.Encoding.UTF8;&#xA;start.Environment[&quot;PYTHONIOENCODING&quot;] = &quot;utf-8&quot;;&#xA;using (var process = System.Diagnostics.Process.Start(start))&#xA;{&#xA;    // Read both streams while it runs. Waiting first can hang if one of them fills up.&#xA;    var output = process.StandardOutput.ReadToEndAsync();&#xA;    var errors = process.StandardError.ReadToEndAsync();&#xA;    if (!process.WaitForExit(in_TimeoutSeconds * 1000))&#xA;    {&#xA;        process.Kill(true);&#xA;        throw new System.TimeoutException(&quot;work_line.py was still running after &quot; + in_TimeoutSeconds + &quot; seconds, so it was stopped&quot;);&#xA;    }&#xA;    process.WaitForExit();&#xA;    out_Output = output.Result;&#xA;    if (string.IsNullOrWhiteSpace(out_Output))&#xA;        throw new System.Exception(&quot;work_line.py returned nothing. Exit code &quot; + process.ExitCode + &quot;. &quot; + errors.Result);&#xA;}&#xA;" DisplayName="Run Python and wait for it" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_558">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_PythonExe">[in_Config(&quot;PythonExe&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Arguments">[in_Arguments]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_WorkingFolder">[in_Config(&quot;AgentFolder&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:Int32" x:Key="in_TimeoutSeconds">[CInt(in_Config(&quot;WorkLineTimeoutSeconds&quot;))]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Output">[out_Output]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_559" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] RunWorkLine&quot;]" />
+  </Sequence>
+</Activity>

@@ -1,0 +1,108 @@
+{
+  "id": "review-denial",
+  "form": [
+    {
+      "label": "Claim line",
+      "key": "reference",
+      "type": "textfield",
+      "input": true,
+      "disabled": true,
+      "tableView": true
+    },
+    {
+      "label": "Denial code",
+      "key": "denial_code",
+      "type": "textfield",
+      "input": true,
+      "disabled": true,
+      "tableView": true
+    },
+    {
+      "label": "Action",
+      "key": "action",
+      "type": "textfield",
+      "input": true,
+      "disabled": true,
+      "tableView": true
+    },
+    {
+      "label": "Why this needs you",
+      "key": "why",
+      "type": "textarea",
+      "input": true,
+      "disabled": true,
+      "tableView": true,
+      "rows": 4
+    },
+    {
+      "label": "Payer remark",
+      "key": "remark",
+      "type": "textfield",
+      "input": true,
+      "disabled": true,
+      "tableView": true
+    },
+    {
+      "label": "Heading (written by code)",
+      "key": "heading",
+      "type": "textarea",
+      "input": true,
+      "disabled": true,
+      "tableView": true,
+      "rows": 8
+    },
+    {
+      "label": "Note",
+      "key": "note",
+      "type": "textarea",
+      "input": true,
+      "disabled": false,
+      "tableView": true,
+      "rows": 8
+    },
+    {
+      "label": "Decision",
+      "key": "decision",
+      "type": "select",
+      "input": true,
+      "disabled": false,
+      "tableView": true,
+      "data": {
+        "values": [
+          {
+            "label": "Note is ready to send",
+            "value": "ready"
+          },
+          {
+            "label": "Handled another way",
+            "value": "other"
+          },
+          {
+            "label": "Leave it, no action",
+            "value": "none"
+          }
+        ]
+      },
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Comment",
+      "key": "comment",
+      "type": "textarea",
+      "input": true,
+      "disabled": false,
+      "tableView": true,
+      "rows": 2
+    },
+    {
+      "type": "button",
+      "label": "Submit",
+      "key": "submit",
+      "action": "submit",
+      "input": true,
+      "tableView": false
+    }
+  ]
+}

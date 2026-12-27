@@ -1,0 +1,13 @@
+# Working files the robots create
+robot_data/
+
+# UiPath local cache and build output (may contain account details)
+.local/
+*.nupkg
+
+# Screenshots taken on errors
+**/Exceptions_Screenshots/*.png
+
+# Backups
+*.bak
+~$*

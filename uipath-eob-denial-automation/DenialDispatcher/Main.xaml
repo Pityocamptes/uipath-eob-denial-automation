@@ -1,0 +1,386 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main"
+  this:Main.in_FactsFile="denial_test_lines.csv" this:Main.in_QueueName="DenialLines" this:Main.in_QueueFolder="Shared" this:Main.in_LoadTestLines="False"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:this="clr-namespace:"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Your copy of the eob-denial-agent repo. Blank means Projects\eob-denial-agent in your user folder." Name="in_AgentFolder" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Folder the three projects share. Blank means Projects\uipath-eob-denial-automation\robot_data in your user folder." Name="in_DataFolder" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="CSV of facts that are not on the EOB, matched on file and line" Name="in_FactsFile" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Orchestrator queue" Name="in_QueueName" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Orchestrator folder that holds the queue" Name="in_QueueFolder" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="True also loads the 49 made-up denials in the test set that are not on any PDF" Name="in_LoadTestLines" Type="InArgument(x:Boolean)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Data</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Reads the JSON files from Extract EOBs, adds the facts each line needs, and loads one queue item per claim line. The reference is file|line and the queue enforces unique references, so running this twice is safe." DisplayName="Denial Dispatcher" sap2010:WorkflowViewState.IdRef="Sequence_556">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="agentFolder" />
+      <Variable x:TypeArguments="x:String" Name="dataFolder" />
+      <Variable x:TypeArguments="sd:DataTable" Name="facts" />
+      <Variable x:TypeArguments="scg:List(scg:Dictionary(x:String, x:Object))" Name="items" />
+      <Variable x:TypeArguments="x:String" Name="summary" />
+      <Variable x:TypeArguments="x:String" Name="reference" />
+      <Variable x:TypeArguments="x:Boolean" Name="isDuplicate" />
+      <Variable x:TypeArguments="x:Int32" Name="added" />
+      <Variable x:TypeArguments="x:Int32" Name="skipped" />
+      <Variable x:TypeArguments="x:Int32" Name="failed" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_533" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] Denial Dispatcher&quot;]" />
+    <If DisplayName="Was an agent folder given?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_536">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[String.IsNullOrWhiteSpace(in_AgentFolder)]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_536">
+    <Assign DisplayName="Default agent folder" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_534">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[agentFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;Projects&quot;, &quot;eob-denial-agent&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_536">
+    <Assign DisplayName="Use the folder given" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_535">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[agentFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[in_AgentFolder]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Else>
+    </If>
+    <If DisplayName="Was a data folder given?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_539">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[String.IsNullOrWhiteSpace(in_DataFolder)]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_539">
+    <Assign DisplayName="Default data folder" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_537">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[dataFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;Projects&quot;, &quot;uipath-eob-denial-automation&quot;, &quot;robot_data&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_539">
+    <Assign DisplayName="Use the folder given" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_538">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[dataFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[in_DataFolder]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Else>
+    </If>
+    <TryCatch DisplayName="Load the queue" sap:VirtualizedContainerService.HintSize="600,400" sap2010:WorkflowViewState.IdRef="TryCatch_TryCatch_553">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_552">
+          <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:ReadCsvFile FilePath="{x:Null}" DataTable="[facts]" Delimitator="Comma" DelimitatorForViewModel="Comma" DisplayName="Read the facts file" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="ReadCsvFile_540" PathResource="[System.IO.Path.Combine(agentFolder, in_FactsFile)]" />
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Turn the extracted EOBs into queue items, one per claim line.&#xA;// An EOB doesn't say whether an authorization is on file or which modifier was right,&#xA;// so those facts come from a second file, matched on file and line.&#xA;string[] factNames = { &quot;auth_on_file&quot;, &quot;service_urgent&quot;, &quot;original_submit_date&quot;, &quot;payer_filing_limit_days&quot;, &quot;original_paid&quot;,&#xA;                       &quot;modifier_billed&quot;, &quot;modifier_expected&quot;, &quot;records_available&quot;, &quot;remark&quot; };&#xA;string[] claimNames = { &quot;claim_number&quot;, &quot;patient_name&quot;, &quot;member_id&quot;, &quot;provider&quot; };&#xA;string[] lineNames = { &quot;code&quot;, &quot;description&quot;, &quot;billed&quot;, &quot;reason_codes&quot;, &quot;dos&quot; };&#xA;var items = new System.Collections.Generic.List&lt;System.Collections.Generic.Dictionary&lt;string, object&gt;&gt;();&#xA;var facts = new System.Collections.Generic.Dictionary&lt;string, System.Data.DataRow&gt;();&#xA;foreach (System.Data.DataRow row in in_Facts.Rows)&#xA;    facts[row[&quot;file&quot;].ToString() + &quot;|&quot; + row[&quot;line&quot;].ToString()] = row;&#xA;&#xA;int noCode = 0, noFacts = 0, testLines = 0;&#xA;var used = new System.Collections.Generic.HashSet&lt;string&gt;();&#xA;var claims = new System.Collections.Generic.Dictionary&lt;string, Newtonsoft.Json.Linq.JToken&gt;();&#xA;string[] files = System.IO.Directory.GetFiles(in_ExtractedFolder, &quot;*.json&quot;);&#xA;System.Array.Sort(files, System.StringComparer.OrdinalIgnoreCase);&#xA;foreach (string path in files)&#xA;{&#xA;    var eob = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(path));&#xA;    string file = eob[&quot;file&quot;].ToString();&#xA;    claims[file] = eob[&quot;claim&quot;];&#xA;    foreach (var line in eob[&quot;lines&quot;])&#xA;    {&#xA;        string reference = file + &quot;|&quot; + line[&quot;line&quot;].ToString();&#xA;        used.Add(reference);&#xA;        if (line[&quot;reason_codes&quot;].ToString() == &quot;&quot;) { noCode++; continue; }  // nothing to decide&#xA;        var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;        item[&quot;file&quot;] = file;&#xA;        item[&quot;line&quot;] = line[&quot;line&quot;].ToString();&#xA;        foreach (string name in lineNames) item[name] = line[name].ToString();&#xA;        foreach (string name in claimNames) item[name] = eob[&quot;claim&quot;][name].ToString();&#xA;        if (!facts.ContainsKey(reference)) noFacts++;&#xA;        foreach (string name in factNames) item[name] = facts.ContainsKey(reference) ? facts[reference][name].ToString() : &quot;&quot;;&#xA;        items.Add(item);&#xA;    }&#xA;}&#xA;&#xA;// The test set has 49 made-up denials that aren't on any PDF. Off unless you ask for them.&#xA;if (in_LoadTestLines)&#xA;    foreach (System.Data.DataRow row in in_Facts.Rows)&#xA;    {&#xA;        string file = row[&quot;file&quot;].ToString();&#xA;        if (used.Contains(file + &quot;|&quot; + row[&quot;line&quot;].ToString()) || !claims.ContainsKey(file)) continue;&#xA;        var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;        item[&quot;file&quot;] = file;&#xA;        item[&quot;line&quot;] = row[&quot;line&quot;].ToString();&#xA;        foreach (string name in lineNames) item[name] = row[name].ToString();&#xA;        foreach (string name in claimNames) item[name] = claims[file][name].ToString();&#xA;        foreach (string name in factNames) item[name] = row[name].ToString();&#xA;        items.Add(item);&#xA;        testLines++;&#xA;    }&#xA;out_Items = items;&#xA;out_Summary = files.Length + &quot; EOBs, &quot; + items.Count + &quot; lines to load (&quot; + testLines + &quot; test-only), &quot;&#xA;    + noCode + &quot; skipped with no reason code, &quot; + noFacts + &quot; with no facts on file&quot;;&#xA;" DisplayName="Match each line with its facts" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_541">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ExtractedFolder">[System.IO.Path.Combine(dataFolder, &quot;extracted&quot;)]</InArgument>
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_Facts">[facts]</InArgument>
+        <InArgument x:TypeArguments="x:Boolean" x:Key="in_LoadTestLines">[in_LoadTestLines]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(scg:Dictionary(x:String, x:Object))" x:Key="out_Items">[items]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Summary">[summary]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:LogMessage DisplayName="Log what will be loaded" sap2010:WorkflowViewState.IdRef="LogMessage_542" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[summary]" />
+    <If DisplayName="Anything to load?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_544">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[items.Count = 0]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_544">
+            <Throw DisplayName="Nothing to load" Exception="[New BusinessRuleException(&quot;No extracted lines were found. Run Extract EOBs first.&quot;)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_543" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="scg:Dictionary(x:String, x:Object)" CurrentIndex="{x:Null}" DisplayName="For each claim line" sap:VirtualizedContainerService.HintSize="400,200" Values="[items]" sap2010:WorkflowViewState.IdRef="ForEach_ForEach_545">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="scg:Dictionary(x:String, x:Object)">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="item" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_546">
+            <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <Assign DisplayName="Reference is file|line" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_521">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[reference]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[item(&quot;file&quot;).ToString + &quot;|&quot; + item(&quot;line&quot;).ToString]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Not a duplicate yet" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_522">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[isDuplicate]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="One bad line does not stop the rest" sap:VirtualizedContainerService.HintSize="600,400" sap2010:WorkflowViewState.IdRef="TryCatch_TryCatch_531">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_530">
+          <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Try up to 3 times" sap:VirtualizedContainerService.HintSize="382,487" NumberOfRetries="3" sap2010:WorkflowViewState.IdRef="RetryScope_523">
+      <ui:RetryScope.ActivityBody>
+        <ActivityAction>
+          <Sequence DisplayName="Action" sap2010:WorkflowViewState.IdRef="Sequence_524">
+            <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <TryCatch DisplayName="Add, but accept a duplicate" sap:VirtualizedContainerService.HintSize="600,400" sap2010:WorkflowViewState.IdRef="TryCatch_TryCatch_519">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_518">
+          <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:AddQueueItem ServiceBaseAddress="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Add the line to DenialLines" FolderPath="[in_QueueFolder]" sap:VirtualizedContainerService.HintSize="334,194" sap2010:WorkflowViewState.IdRef="AddQueueItem_q_514" Priority="Normal" QueueType="[in_QueueName]" Reference="[reference]">
+              <ui:AddQueueItem.ItemInformation>
+                <InArgument x:TypeArguments="x:String" x:Key="file">[item(&quot;file&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="line">[item(&quot;line&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="code">[item(&quot;code&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="description">[item(&quot;description&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="billed">[item(&quot;billed&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="reason_codes">[item(&quot;reason_codes&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="dos">[item(&quot;dos&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="claim_number">[item(&quot;claim_number&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="patient_name">[item(&quot;patient_name&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="member_id">[item(&quot;member_id&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="provider">[item(&quot;provider&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="auth_on_file">[item(&quot;auth_on_file&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="service_urgent">[item(&quot;service_urgent&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="original_submit_date">[item(&quot;original_submit_date&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="payer_filing_limit_days">[item(&quot;payer_filing_limit_days&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="original_paid">[item(&quot;original_paid&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="modifier_billed">[item(&quot;modifier_billed&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="modifier_expected">[item(&quot;modifier_expected&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="records_available">[item(&quot;records_available&quot;).ToString]</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="remark">[item(&quot;remark&quot;).ToString]</InArgument>
+              </ui:AddQueueItem.ItemInformation>
+            </ui:AddQueueItem>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="addError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_520">
+              <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <If DisplayName="Already in the queue?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_517">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[addError.Message.IndexOf(&quot;duplicate&quot;, StringComparison.OrdinalIgnoreCase) &gt;= 0]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_517">
+    <Assign DisplayName="Already in the queue" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_515">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[isDuplicate]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_517">
+    <Rethrow DisplayName="Any other error" sap2010:WorkflowViewState.IdRef="Rethrow_r_516" />
+        </Sequence>
+      </If.Else>
+    </If>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+          </Sequence>
+        </ActivityAction>
+      </ui:RetryScope.ActivityBody>
+      <ui:RetryScope.Condition>
+        <ActivityFunc x:TypeArguments="x:Boolean" />
+      </ui:RetryScope.Condition>
+    </ui:RetryScope>
+    <If DisplayName="Added or skipped?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_527">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[isDuplicate]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_527">
+    <Assign DisplayName="Count it as skipped" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_525">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[skipped]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[skipped + 1]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_527">
+    <Assign DisplayName="Count it as added" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_526">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[added]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[added + 1]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Else>
+    </If>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="lineError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_532">
+              <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <Assign DisplayName="Count it as failed" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_528">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[failed]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[failed + 1]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log the line that failed" sap2010:WorkflowViewState.IdRef="LogMessage_529" sap:VirtualizedContainerService.HintSize="416,175" Level="Error" Message="[&quot;Could not add &quot; + reference + &quot;: &quot; + lineError.Message]" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:LogMessage DisplayName="Log totals" sap2010:WorkflowViewState.IdRef="LogMessage_547" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Added &quot; + added.ToString + &quot;, already there &quot; + skipped.ToString + &quot;, failed &quot; + failed.ToString]" />
+    <If DisplayName="Did any fail?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_549">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[failed &gt; 0]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_549">
+            <Throw DisplayName="Some lines failed" Exception="[New Exception(failed.ToString + &quot; lines could not be added. See the log, then run this again. Lines already added are skipped.&quot;)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_548" />
+        </Sequence>
+      </If.Then>
+    </If>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="loadError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_554">
+              <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log why it stopped" sap2010:WorkflowViewState.IdRef="LogMessage_550" sap:VirtualizedContainerService.HintSize="416,175" Level="Fatal" Message="[&quot;Dispatcher stopped: &quot; + loadError.Message]" />
+    <Rethrow DisplayName="Mark the job as faulted" sap2010:WorkflowViewState.IdRef="Rethrow_r_551" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_555" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] Denial Dispatcher&quot;]" />
+  </Sequence>
+</Activity>
