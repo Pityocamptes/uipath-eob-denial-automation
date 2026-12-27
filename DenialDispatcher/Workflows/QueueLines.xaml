@@ -51,11 +51,13 @@
       <AssemblyReference>Microsoft.CSharp</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Adds one queue item per claim line. The reference is file|line and the queue enforces unique references, so a line already there is counted and skipped." DisplayName="Queue the lines of one EOB" sap2010:WorkflowViewState.IdRef="Sequence_549">
+  <Sequence sap2010:Annotation.AnnotationText="Adds one queue item per claim line. The reference is file|line and the queue enforces unique references, so a line already there is counted and skipped." DisplayName="Queue the lines of one EOB" sap2010:WorkflowViewState.IdRef="Sequence_559">
     <Sequence.Variables>
       <Variable x:TypeArguments="sd:DataTable" Name="facts" />
       <Variable x:TypeArguments="scg:List(scg:Dictionary(x:String, x:Object))" Name="items" />
       <Variable x:TypeArguments="x:String" Name="summary" />
+      <Variable x:TypeArguments="scg:IEnumerable(ui:QueueItem)" Name="queued" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="known" />
       <Variable x:TypeArguments="x:String" Name="reference" />
       <Variable x:TypeArguments="x:Boolean" Name="isDuplicate" />
       <Variable x:TypeArguments="x:Int32" Name="added" />
@@ -66,9 +68,9 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_543" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] QueueLines &quot; + System.IO.Path.GetFileName(in_JsonPath)]" />
-    <ui:ReadCsvFile FilePath="[in_Config(&quot;FactsFile&quot;).ToString]" DataTable="[facts]" Delimitator="Comma" DelimitatorForViewModel="Comma" DisplayName="Read the facts file" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="ReadCsvFile_542" PathResource="{x:Null}" />
-    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Turn one saved EOB into queue items, one per claim line.&#xA;// An EOB doesn't say whether an authorization is on file or which modifier was right,&#xA;// so those facts come from a second file, matched on file and line.&#xA;string[] factNames = { &quot;auth_on_file&quot;, &quot;service_urgent&quot;, &quot;original_submit_date&quot;, &quot;payer_filing_limit_days&quot;, &quot;original_paid&quot;,&#xA;                       &quot;modifier_billed&quot;, &quot;modifier_expected&quot;, &quot;records_available&quot;, &quot;remark&quot; };&#xA;string[] claimNames = { &quot;claim_number&quot;, &quot;patient_name&quot;, &quot;member_id&quot;, &quot;provider&quot; };&#xA;string[] lineNames = { &quot;code&quot;, &quot;description&quot;, &quot;billed&quot;, &quot;reason_codes&quot;, &quot;dos&quot; };&#xA;var items = new System.Collections.Generic.List&lt;System.Collections.Generic.Dictionary&lt;string, object&gt;&gt;();&#xA;var eob = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(in_JsonPath));&#xA;string file = eob[&quot;file&quot;].ToString();&#xA;var facts = new System.Collections.Generic.Dictionary&lt;string, System.Data.DataRow&gt;();&#xA;foreach (System.Data.DataRow row in in_Facts.Rows)&#xA;    if (row[&quot;file&quot;].ToString() == file) facts[row[&quot;line&quot;].ToString()] = row;&#xA;&#xA;int noCode = 0, noFacts = 0, testLines = 0;&#xA;foreach (var line in eob[&quot;lines&quot;])&#xA;{&#xA;    string number = line[&quot;line&quot;].ToString();&#xA;    System.Data.DataRow fact = facts.ContainsKey(number) ? facts[number] : null;&#xA;    facts.Remove(number);&#xA;    if (line[&quot;reason_codes&quot;].ToString() == &quot;&quot;) { noCode++; continue; }  // nothing to decide&#xA;    var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;    item[&quot;file&quot;] = file;&#xA;    item[&quot;line&quot;] = number;&#xA;    foreach (string name in lineNames) item[name] = line[name].ToString();&#xA;    foreach (string name in claimNames) item[name] = eob[&quot;claim&quot;][name].ToString();&#xA;    foreach (string name in factNames) item[name] = fact == null ? &quot;&quot; : fact[name].ToString();&#xA;    if (fact == null) noFacts++;&#xA;    items.Add(item);&#xA;}&#xA;&#xA;// The test set has made-up denials that aren't on the PDF. Off unless you ask for them.&#xA;if (in_LoadTestLines)&#xA;    foreach (var fact in facts.Values)&#xA;    {&#xA;        var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;        item[&quot;file&quot;] = file;&#xA;        item[&quot;line&quot;] = fact[&quot;line&quot;].ToString();&#xA;        foreach (string name in lineNames) item[name] = fact[name].ToString();&#xA;        foreach (string name in claimNames) item[name] = eob[&quot;claim&quot;][name].ToString();&#xA;        foreach (string name in factNames) item[name] = fact[name].ToString();&#xA;        items.Add(item);&#xA;        testLines++;&#xA;    }&#xA;out_Items = items;&#xA;out_Summary = file + &quot;: &quot; + items.Count + &quot; lines to queue (&quot; + testLines + &quot; test-only), &quot;&#xA;    + noCode + &quot; skipped with no reason code, &quot; + noFacts + &quot; with no facts on file&quot;;&#xA;" DisplayName="Match each line with its facts" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_544">
+    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_553" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] QueueLines &quot; + System.IO.Path.GetFileName(in_JsonPath)]" />
+    <ui:ReadCsvFile FilePath="[in_Config(&quot;FactsFile&quot;).ToString]" DataTable="[facts]" Delimitator="Comma" DelimitatorForViewModel="Comma" DisplayName="Read the facts file" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="ReadCsvFile_552" PathResource="{x:Null}" />
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Turn one saved EOB into queue items, one per claim line.&#xA;// An EOB doesn't say whether an authorization is on file or which modifier was right,&#xA;// so those facts come from a second file, matched on file and line.&#xA;string[] factNames = { &quot;auth_on_file&quot;, &quot;service_urgent&quot;, &quot;original_submit_date&quot;, &quot;payer_filing_limit_days&quot;, &quot;original_paid&quot;,&#xA;                       &quot;modifier_billed&quot;, &quot;modifier_expected&quot;, &quot;records_available&quot;, &quot;remark&quot; };&#xA;string[] claimNames = { &quot;claim_number&quot;, &quot;patient_name&quot;, &quot;member_id&quot;, &quot;provider&quot; };&#xA;string[] lineNames = { &quot;code&quot;, &quot;description&quot;, &quot;billed&quot;, &quot;reason_codes&quot;, &quot;dos&quot; };&#xA;var items = new System.Collections.Generic.List&lt;System.Collections.Generic.Dictionary&lt;string, object&gt;&gt;();&#xA;var eob = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(in_JsonPath));&#xA;string file = eob[&quot;file&quot;].ToString();&#xA;var facts = new System.Collections.Generic.Dictionary&lt;string, System.Data.DataRow&gt;();&#xA;foreach (System.Data.DataRow row in in_Facts.Rows)&#xA;    if (row[&quot;file&quot;].ToString() == file) facts[row[&quot;line&quot;].ToString()] = row;&#xA;&#xA;int noCode = 0, noFacts = 0, testLines = 0;&#xA;foreach (var line in eob[&quot;lines&quot;])&#xA;{&#xA;    string number = line[&quot;line&quot;].ToString();&#xA;    System.Data.DataRow fact = facts.ContainsKey(number) ? facts[number] : null;&#xA;    facts.Remove(number);&#xA;    if (line[&quot;reason_codes&quot;].ToString() == &quot;&quot;) { noCode++; continue; }  // nothing to decide&#xA;    var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;    item[&quot;file&quot;] = file;&#xA;    item[&quot;line&quot;] = number;&#xA;    foreach (string name in lineNames) item[name] = line[name].ToString();&#xA;    foreach (string name in claimNames) item[name] = eob[&quot;claim&quot;][name].ToString();&#xA;    foreach (string name in factNames) item[name] = fact == null ? &quot;&quot; : fact[name].ToString();&#xA;    if (fact == null) noFacts++;&#xA;    items.Add(item);&#xA;}&#xA;&#xA;// The test set has made-up denials that aren't on the PDF. Off unless you ask for them.&#xA;if (in_LoadTestLines)&#xA;    foreach (var fact in facts.Values)&#xA;    {&#xA;        var item = new System.Collections.Generic.Dictionary&lt;string, object&gt;();&#xA;        item[&quot;file&quot;] = file;&#xA;        item[&quot;line&quot;] = fact[&quot;line&quot;].ToString();&#xA;        foreach (string name in lineNames) item[name] = fact[name].ToString();&#xA;        foreach (string name in claimNames) item[name] = eob[&quot;claim&quot;][name].ToString();&#xA;        foreach (string name in factNames) item[name] = fact[name].ToString();&#xA;        items.Add(item);&#xA;        testLines++;&#xA;    }&#xA;out_Items = items;&#xA;out_Summary = file + &quot;: &quot; + items.Count + &quot; lines to queue (&quot; + testLines + &quot; test-only), &quot;&#xA;    + noCode + &quot; skipped with no reason code, &quot; + noFacts + &quot; with no facts on file&quot;;&#xA;" DisplayName="Match each line with its facts" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_554">
       <ui:InvokeCode.Arguments>
         <InArgument x:TypeArguments="x:String" x:Key="in_JsonPath">[in_JsonPath]</InArgument>
         <InArgument x:TypeArguments="sd:DataTable" x:Key="in_Facts">[facts]</InArgument>
@@ -77,14 +79,60 @@
         <OutArgument x:TypeArguments="x:String" x:Key="out_Summary">[summary]</OutArgument>
       </ui:InvokeCode.Arguments>
     </ui:InvokeCode>
-    <ui:LogMessage DisplayName="Log what will be queued" sap2010:WorkflowViewState.IdRef="LogMessage_545" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[summary]" />
-    <ui:ForEach x:TypeArguments="scg:Dictionary(x:String, x:Object)" CurrentIndex="{x:Null}" DisplayName="For each claim line" sap:VirtualizedContainerService.HintSize="400,200" Values="[items]" sap2010:WorkflowViewState.IdRef="ForEach_ForEach_546">
+    <ui:LogMessage DisplayName="Log what will be queued" sap2010:WorkflowViewState.IdRef="LogMessage_555" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[summary]" />
+    <Assign DisplayName="Nothing found yet" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_545">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[known]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[New List(Of String)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Look up what is already queued" sap:VirtualizedContainerService.HintSize="600,400" sap2010:WorkflowViewState.IdRef="TryCatch_TryCatch_550">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_549">
+          <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:GetQueueItems Duration="{x:Null}" From="{x:Null}" Priority="{x:Null}" Skip="{x:Null}" TimeoutMS="{x:Null}" To="{x:Null}" DisplayName="Get this PDF's lines from the queue" FilterStrategy="StartsWith" FolderPath="[in_Config(&quot;OrchestratorQueueFolder&quot;).ToString]" QueueItemStates="New, InProgress, Failed, Successful, Abandoned" QueueName="[in_Config(&quot;OrchestratorQueueName&quot;).ToString]" Reference="[System.IO.Path.GetFileNameWithoutExtension(in_JsonPath) + &quot;|&quot;]" Result="[queued]" Top="[100]" sap:VirtualizedContainerService.HintSize="334,194" sap2010:WorkflowViewState.IdRef="GetQueueItems_544" />
+    <Assign DisplayName="Keep their references" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_546">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[known]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[queued.Where(Function(x) x.Status.ToString &lt;&gt; &quot;Deleted&quot; AndAlso x.Status.ToString &lt;&gt; &quot;Retried&quot;).Select(Function(x) x.Reference).ToList]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log how many are there" sap2010:WorkflowViewState.IdRef="LogMessage_547" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Already in the queue for this PDF: &quot; + known.Distinct.Count.ToString]" />
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="findError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_551">
+              <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log that the lookup failed" sap2010:WorkflowViewState.IdRef="LogMessage_548" sap:VirtualizedContainerService.HintSize="416,175" Level="Warn" Message="[&quot;Could not look up what is already queued, so duplicates will show as 409 warnings: &quot; + findError.Message]" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <ui:ForEach x:TypeArguments="scg:Dictionary(x:String, x:Object)" CurrentIndex="{x:Null}" DisplayName="For each claim line" sap:VirtualizedContainerService.HintSize="400,200" Values="[items]" sap2010:WorkflowViewState.IdRef="ForEach_ForEach_556">
       <ui:ForEach.Body>
         <ActivityAction x:TypeArguments="scg:Dictionary(x:String, x:Object)">
           <ActivityAction.Argument>
             <DelegateInArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="item" />
           </ActivityAction.Argument>
-          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_547">
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_557">
             <sap:WorkflowViewStateService.ViewState>
   <scg:Dictionary x:TypeArguments="x:String, x:Object">
     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -106,10 +154,28 @@
         <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Try up to 3 times" sap:VirtualizedContainerService.HintSize="382,487" NumberOfRetries="3" sap2010:WorkflowViewState.IdRef="RetryScope_535">
+    <If DisplayName="Did the lookup find it?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_538">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[known.Contains(reference)]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_538">
+    <Assign DisplayName="Found in the lookup" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_535">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[isDuplicate]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+      </Assign.Value>
+    </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_538">
+    <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Try up to 3 times" sap:VirtualizedContainerService.HintSize="382,487" NumberOfRetries="3" sap2010:WorkflowViewState.IdRef="RetryScope_536">
       <ui:RetryScope.ActivityBody>
         <ActivityAction>
-          <Sequence DisplayName="Action" sap2010:WorkflowViewState.IdRef="Sequence_536">
+          <Sequence DisplayName="Action" sap2010:WorkflowViewState.IdRef="Sequence_537">
             <sap:WorkflowViewStateService.ViewState>
   <scg:Dictionary x:TypeArguments="x:String, x:Object">
     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -196,13 +262,16 @@
         <ActivityFunc x:TypeArguments="x:Boolean" />
       </ui:RetryScope.Condition>
     </ui:RetryScope>
-    <If DisplayName="Added or already there?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_541">
+        </Sequence>
+      </If.Else>
+    </If>
+    <If DisplayName="Added or already there?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_543">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[isDuplicate]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_541">
-    <Assign DisplayName="Count it as already there" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_537">
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_543">
+    <Assign DisplayName="Count it as already there" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_539">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[skipped]</OutArgument>
       </Assign.To>
@@ -210,12 +279,12 @@
         <InArgument x:TypeArguments="x:Int32">[skipped + 1]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:LogMessage DisplayName="Log already there" sap2010:WorkflowViewState.IdRef="LogMessage_538" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[reference + &quot;: already in the queue (&quot; + (added + skipped).ToString + &quot; of &quot; + items.Count.ToString + &quot;)&quot;]" />
+    <ui:LogMessage DisplayName="Log already there" sap2010:WorkflowViewState.IdRef="LogMessage_540" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[reference + &quot;: already in the queue (&quot; + (added + skipped).ToString + &quot; of &quot; + items.Count.ToString + &quot;)&quot;]" />
         </Sequence>
       </If.Then>
       <If.Else>
-        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_541">
-    <Assign DisplayName="Count it as added" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_539">
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_543">
+    <Assign DisplayName="Count it as added" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_541">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[added]</OutArgument>
       </Assign.To>
@@ -223,7 +292,7 @@
         <InArgument x:TypeArguments="x:Int32">[added + 1]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:LogMessage DisplayName="Log added" sap2010:WorkflowViewState.IdRef="LogMessage_540" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[reference + &quot;: added to the queue (&quot; + (added + skipped).ToString + &quot; of &quot; + items.Count.ToString + &quot;)&quot;]" />
+    <ui:LogMessage DisplayName="Log added" sap2010:WorkflowViewState.IdRef="LogMessage_542" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[reference + &quot;: added to the queue (&quot; + (added + skipped).ToString + &quot; of &quot; + items.Count.ToString + &quot;)&quot;]" />
         </Sequence>
       </If.Else>
     </If>
@@ -231,6 +300,6 @@
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
-    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_548" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] QueueLines: added &quot; + added.ToString + &quot;, already there &quot; + skipped.ToString]" />
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_558" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] QueueLines: added &quot; + added.ToString + &quot;, already there &quot; + skipped.ToString]" />
   </Sequence>
 </Activity>

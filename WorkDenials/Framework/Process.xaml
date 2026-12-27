@@ -98,7 +98,7 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log Message Process Start" sap:VirtualizedContainerService.HintSize="333.6,92.8" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Work the line" WorkflowFileName="Workflows\WorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_578">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Work the line" WorkflowFileName="Workflows\WorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_594">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
@@ -111,13 +111,13 @@
         <OutArgument x:TypeArguments="x:String" x:Key="out_NoteBody">[noteBody]</OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <If DisplayName="Does a person have to decide?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_581">
+    <If DisplayName="Does a person have to decide?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_598">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[status = &quot;business_exception&quot;]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_581">
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the line to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_579">
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_598">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the line to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_595">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
@@ -128,27 +128,28 @@
         <InArgument x:TypeArguments="x:String" x:Key="in_NoteBody">[noteBody]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-            <Throw DisplayName="Business exception, no retry" Exception="[New BusinessRuleException(problem)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_580" />
+    <ui:LogMessage DisplayName="Log that the next exception is expected" sap2010:WorkflowViewState.IdRef="LogMessage_596" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[in_TransactionItem.Reference + &quot;: review task created. The business exception that follows is expected and marks the line as sent to a person.&quot;]" />
+            <Throw DisplayName="Expected stop, no retry" Exception="[New BusinessRuleException(&quot;Sent to a person: &quot; + problem)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_597" />
         </Sequence>
       </If.Then>
     </If>
-    <If DisplayName="Did something break?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_583">
+    <If DisplayName="Did something break?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_600">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[status &lt;&gt; &quot;success&quot;]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_583">
-            <Throw DisplayName="System exception, so the queue retries" Exception="[New Exception(&quot;work_line.py returned &quot; + status + &quot;: &quot; + problem)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_582" />
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_600">
+            <Throw DisplayName="System exception, so the queue retries" Exception="[New Exception(&quot;work_line.py returned &quot; + status + &quot;: &quot; + problem)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_599" />
         </Sequence>
       </If.Then>
     </If>
-    <If DisplayName="Was the note flagged?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_585">
+    <If DisplayName="Was the note flagged?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_602">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[review = &quot;flagged&quot;]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_585">
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the flagged note to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_584">
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_602">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the flagged note to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_601">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
@@ -162,13 +163,13 @@
         </Sequence>
       </If.Then>
     </If>
-    <If DisplayName="Review routine notes too?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_587">
+    <If DisplayName="Review routine notes too?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_604">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[review = &quot;routine&quot; AndAlso noteBody &lt;&gt; &quot;&quot; AndAlso CBool(in_Config(&quot;CreateTaskForRoutineNotes&quot;))]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_587">
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the routine note to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_586">
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_604">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send the routine note to a person" WorkflowFileName="Workflows\CreateReviewTask.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_603">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
@@ -182,6 +183,6 @@
         </Sequence>
       </If.Then>
     </If>
-    <ui:LogMessage DisplayName="Log the outcome" sap2010:WorkflowViewState.IdRef="LogMessage_588" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[in_TransactionItem.Reference + &quot;: &quot; + action + &quot;, review &quot; + review]" />
+    <ui:LogMessage DisplayName="Log the outcome" sap2010:WorkflowViewState.IdRef="LogMessage_605" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[in_TransactionItem.Reference + &quot;: &quot; + action + &quot;, review &quot; + review]" />
   </Sequence>
 </Activity>
