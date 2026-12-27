@@ -75,22 +75,24 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log message (Initialize applications)" sap:VirtualizedContainerService.HintSize="334,94.6666666666667" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Opening applications...&quot;]" />
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Check that Ollama and the model are ready" WorkflowFileName="Workflows\RunWorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_575">
+    <ui:LogMessage DisplayName="Log before the model check" sap2010:WorkflowViewState.IdRef="LogMessage_577" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Checking that Ollama is running and the model is installed&quot;]" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Check that Ollama and the model are ready" WorkflowFileName="Workflows\RunWorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_578">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_Arguments">[&quot;work_line.py --check&quot;]</InArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="out_Output">[output]</OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <If DisplayName="Is the model ready?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_577">
+    <If DisplayName="Is the model ready?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_580">
       <If.Condition>
         <InArgument x:TypeArguments="x:Boolean">[Not output.Contains(&quot;&quot;&quot;status&quot;&quot;: &quot;&quot;ready&quot;&quot;&quot;)]</InArgument>
       </If.Condition>
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_577">
-            <Throw DisplayName="Model not ready" Exception="[New Exception(&quot;The model is not ready: &quot; + output)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_576" />
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_580">
+            <Throw DisplayName="Model not ready" Exception="[New Exception(&quot;The model is not ready: &quot; + output)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_579" />
         </Sequence>
       </If.Then>
     </If>
+    <ui:LogMessage DisplayName="Log that the model is ready" sap2010:WorkflowViewState.IdRef="LogMessage_581" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;The model is ready&quot;]" />
   </Sequence>
 </Activity>

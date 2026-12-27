@@ -72,5 +72,26 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log message (Initialize applications)" sap:VirtualizedContainerService.HintSize="334,94.6666666666667" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Opening applications...&quot;]" />
+    <If DisplayName="Is the input folder there?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_508">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[Not System.IO.Directory.Exists(in_Config(&quot;InputFolder&quot;).ToString)]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_508">
+            <Throw DisplayName="No input folder" Exception="[New Exception(&quot;InputFolder was not found: &quot; + in_Config(&quot;InputFolder&quot;).ToString)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_507" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Is the facts file there?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_510">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[Not System.IO.File.Exists(in_Config(&quot;FactsFile&quot;).ToString)]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_510">
+            <Throw DisplayName="No facts file" Exception="[New Exception(&quot;FactsFile was not found: &quot; + in_Config(&quot;FactsFile&quot;).ToString)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_509" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Log that the folders are ready" sap2010:WorkflowViewState.IdRef="LogMessage_511" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Input folder and facts file found. Reading PDFs from &quot; + in_Config(&quot;InputFolder&quot;).ToString]" />
   </Sequence>
 </Activity>

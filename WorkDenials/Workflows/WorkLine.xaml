@@ -58,7 +58,7 @@
       <AssemblyReference>Microsoft.CSharp</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Writes the queue item to line.json, runs work_line.py on it and reads result.json." DisplayName="Work one claim line" sap2010:WorkflowViewState.IdRef="Sequence_567">
+  <Sequence sap2010:Annotation.AnnotationText="Writes the queue item to line.json, runs work_line.py on it and reads result.json." DisplayName="Work one claim line" sap2010:WorkflowViewState.IdRef="Sequence_569">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="output" />
       <Variable x:TypeArguments="x:String" Name="runFolder" />
@@ -68,8 +68,8 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_561" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] WorkLine &quot; + in_TransactionItem.Reference]" />
-    <Assign DisplayName="Run folder" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_562">
+    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_562" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] WorkLine &quot; + in_TransactionItem.Reference + &quot;, code &quot; + in_TransactionItem.SpecificContent(&quot;reason_codes&quot;).ToString + &quot;, try &quot; + (in_TransactionItem.RetryNo + 1).ToString]" />
+    <Assign DisplayName="Run folder" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_563">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[runFolder]</OutArgument>
       </Assign.To>
@@ -77,20 +77,21 @@
         <InArgument x:TypeArguments="x:String">[in_Config(&quot;RunFolder&quot;).ToString]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Write the queue item as line.json, and clear the last result so it can't be read by mistake.&#xA;System.IO.Directory.CreateDirectory(in_RunFolder);&#xA;var line = new Newtonsoft.Json.Linq.JObject();&#xA;foreach (var field in in_Content)&#xA;    line[field.Key] = field.Value == null ? &quot;&quot; : System.Convert.ToString(field.Value, System.Globalization.CultureInfo.InvariantCulture);&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_RunFolder, &quot;line.json&quot;), line.ToString(), new System.Text.UTF8Encoding(false));&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_RunFolder, &quot;result.json&quot;), &quot;&quot;);&#xA;" DisplayName="Write line.json" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_563">
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Write the queue item as line.json, and clear the last result so it can't be read by mistake.&#xA;System.IO.Directory.CreateDirectory(in_RunFolder);&#xA;var line = new Newtonsoft.Json.Linq.JObject();&#xA;foreach (var field in in_Content)&#xA;    line[field.Key] = field.Value == null ? &quot;&quot; : System.Convert.ToString(field.Value, System.Globalization.CultureInfo.InvariantCulture);&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_RunFolder, &quot;line.json&quot;), line.ToString(), new System.Text.UTF8Encoding(false));&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_RunFolder, &quot;result.json&quot;), &quot;&quot;);&#xA;" DisplayName="Write line.json" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_564">
       <ui:InvokeCode.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Content">[in_TransactionItem.SpecificContent]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_RunFolder">[runFolder]</InArgument>
       </ui:InvokeCode.Arguments>
     </ui:InvokeCode>
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Run work_line.py on the line" WorkflowFileName="Workflows\RunWorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_564">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Run work_line.py on the line" WorkflowFileName="Workflows\RunWorkLine.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_565">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_Arguments">[&quot;work_line.py --in &quot;&quot;&quot; + System.IO.Path.Combine(runFolder, &quot;line.json&quot;) + &quot;&quot;&quot; --out &quot;&quot;&quot; + System.IO.Path.Combine(runFolder, &quot;result.json&quot;) + &quot;&quot;&quot;&quot;]</InArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="out_Output">[output]</OutArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Read result.json, make sure it belongs to this line, and keep a copy.&#xA;string text = System.IO.File.ReadAllText(System.IO.Path.Combine(in_RunFolder, &quot;result.json&quot;));&#xA;if (string.IsNullOrWhiteSpace(text)) throw new System.Exception(&quot;work_line.py didn't write a result&quot;);&#xA;var result = Newtonsoft.Json.Linq.JObject.Parse(text);&#xA;System.Func&lt;string, string&gt; Field = name =&gt; result[name] == null ? &quot;&quot; : result[name].ToString();&#xA;if (Field(&quot;reference&quot;) != in_Reference)&#xA;    throw new System.Exception(&quot;The result is for &quot; + Field(&quot;reference&quot;) + &quot;, not &quot; + in_Reference);&#xA;&#xA;out_Status = Field(&quot;status&quot;);&#xA;out_Action = Field(&quot;action&quot;);&#xA;out_Review = Field(&quot;review&quot;);&#xA;out_Error = Field(&quot;error&quot;);&#xA;out_NoteHeading = Field(&quot;note_heading&quot;);&#xA;out_NoteBody = Field(&quot;note_body&quot;);&#xA;var reasons = result[&quot;review_reasons&quot;] as Newtonsoft.Json.Linq.JArray;&#xA;out_Reasons = reasons == null ? &quot;&quot; : string.Join(&quot;\n&quot;, reasons);&#xA;&#xA;System.IO.Directory.CreateDirectory(in_ResultsFolder);&#xA;string copyName = in_Reference.Replace(&quot;|&quot;, &quot;_line_&quot;) + &quot;.json&quot;;&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_ResultsFolder, copyName), text, new System.Text.UTF8Encoding(false));&#xA;" DisplayName="Read result.json" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_565">
+    <ui:LogMessage DisplayName="Log before reading the result" sap2010:WorkflowViewState.IdRef="LogMessage_566" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[in_TransactionItem.Reference + &quot;: Python finished, reading the result&quot;]" />
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Read result.json, make sure it belongs to this line, and keep a copy.&#xA;string text = System.IO.File.ReadAllText(System.IO.Path.Combine(in_RunFolder, &quot;result.json&quot;));&#xA;if (string.IsNullOrWhiteSpace(text)) throw new System.Exception(&quot;work_line.py didn't write a result&quot;);&#xA;var result = Newtonsoft.Json.Linq.JObject.Parse(text);&#xA;System.Func&lt;string, string&gt; Field = name =&gt; result[name] == null ? &quot;&quot; : result[name].ToString();&#xA;if (Field(&quot;reference&quot;) != in_Reference)&#xA;    throw new System.Exception(&quot;The result is for &quot; + Field(&quot;reference&quot;) + &quot;, not &quot; + in_Reference);&#xA;&#xA;out_Status = Field(&quot;status&quot;);&#xA;out_Action = Field(&quot;action&quot;);&#xA;out_Review = Field(&quot;review&quot;);&#xA;out_Error = Field(&quot;error&quot;);&#xA;out_NoteHeading = Field(&quot;note_heading&quot;);&#xA;out_NoteBody = Field(&quot;note_body&quot;);&#xA;var reasons = result[&quot;review_reasons&quot;] as Newtonsoft.Json.Linq.JArray;&#xA;out_Reasons = reasons == null ? &quot;&quot; : string.Join(&quot;\n&quot;, reasons);&#xA;&#xA;System.IO.Directory.CreateDirectory(in_ResultsFolder);&#xA;string copyName = in_Reference.Replace(&quot;|&quot;, &quot;_line_&quot;) + &quot;.json&quot;;&#xA;System.IO.File.WriteAllText(System.IO.Path.Combine(in_ResultsFolder, copyName), text, new System.Text.UTF8Encoding(false));&#xA;" DisplayName="Read result.json" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_567">
       <ui:InvokeCode.Arguments>
         <InArgument x:TypeArguments="x:String" x:Key="in_RunFolder">[runFolder]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_ResultsFolder">[in_Config(&quot;ResultsFolder&quot;).ToString]</InArgument>
@@ -104,6 +105,6 @@
         <OutArgument x:TypeArguments="x:String" x:Key="out_NoteBody">[out_NoteBody]</OutArgument>
       </ui:InvokeCode.Arguments>
     </ui:InvokeCode>
-    <ui:LogMessage DisplayName="Log result" sap2010:WorkflowViewState.IdRef="LogMessage_566" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] WorkLine: &quot; + out_Status + &quot; &quot; + out_Action + &quot; &quot; + out_Review]" />
+    <ui:LogMessage DisplayName="Log result" sap2010:WorkflowViewState.IdRef="LogMessage_568" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] WorkLine: &quot; + out_Status + &quot; &quot; + out_Action + &quot; &quot; + out_Review]" />
   </Sequence>
 </Activity>

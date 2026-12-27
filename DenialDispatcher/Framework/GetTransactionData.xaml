@@ -112,14 +112,13 @@
       </If.Condition>
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_503">
-    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// List the PDFs still to extract. Files already done are left out, so a rerun doesn't pay for them twice.&#xA;var table = new System.Data.DataTable(&quot;Pdfs&quot;);&#xA;table.Columns.Add(&quot;Path&quot;, typeof(string));&#xA;string[] files = System.IO.Directory.GetFiles(in_InputFolder, &quot;*.pdf&quot;);&#xA;System.Array.Sort(files, System.StringComparer.OrdinalIgnoreCase);&#xA;foreach (string file in files)&#xA;    if (!System.IO.File.Exists(System.IO.Path.Combine(in_OutputFolder, System.IO.Path.GetFileName(file) + &quot;.json&quot;)))&#xA;        table.Rows.Add(file);&#xA;out_Table = table;&#xA;" DisplayName="List the PDFs still to extract" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_501">
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// List every PDF in the folder. PDFs handled in an earlier run are listed too: their saved&#xA;// result is reused, and any line that didn't reach the queue last time is added now.&#xA;var table = new System.Data.DataTable(&quot;Pdfs&quot;);&#xA;table.Columns.Add(&quot;Path&quot;, typeof(string));&#xA;string[] files = System.IO.Directory.GetFiles(in_InputFolder, &quot;*.pdf&quot;);&#xA;System.Array.Sort(files, System.StringComparer.OrdinalIgnoreCase);&#xA;foreach (string file in files) table.Rows.Add(file);&#xA;out_Table = table;&#xA;" DisplayName="List the PDFs" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_501">
       <ui:InvokeCode.Arguments>
         <InArgument x:TypeArguments="x:String" x:Key="in_InputFolder">[in_Config(&quot;InputFolder&quot;).ToString]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_OutputFolder">[in_Config(&quot;ExtractedFolder&quot;).ToString]</InArgument>
         <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_Table">[io_dt_TransactionData]</OutArgument>
       </ui:InvokeCode.Arguments>
     </ui:InvokeCode>
-    <ui:LogMessage DisplayName="Log how many PDFs" sap2010:WorkflowViewState.IdRef="LogMessage_502" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;PDFs to extract: &quot; + io_dt_TransactionData.Rows.Count.ToString]" />
+    <ui:LogMessage DisplayName="Log how many PDFs" sap2010:WorkflowViewState.IdRef="LogMessage_502" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;PDFs found: &quot; + io_dt_TransactionData.Rows.Count.ToString]" />
         </Sequence>
       </If.Then>
     </If>

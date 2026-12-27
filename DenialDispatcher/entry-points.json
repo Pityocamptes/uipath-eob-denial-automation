@@ -3,42 +3,18 @@
   "entryPoints": [
     {
       "filePath": "Main.xaml",
-      "uniqueId": "cf557a2a-dd01-4360-93fc-c495359d146b",
+      "uniqueId": "e7000c28-57fb-45b6-a55c-118aadea5d30",
       "type": "process",
       "input": {
         "type": "object",
         "properties": {
-          "in_AgentFolder": {
+          "in_OrchestratorQueueName": {
             "type": "string",
-            "description": "Your copy of the eob-denial-agent repo. Blank means Projects\\eob-denial-agent in your user folder."
+            "description": "Allows the Orchestrator queue name to be passed as an argument, instead of only being defined in the configuration file."
           },
-          "in_DataFolder": {
+          "in_OrchestratorQueueFolder": {
             "type": "string",
-            "description": "Folder the three projects share. Blank means Projects\\uipath-eob-denial-automation\\robot_data in your user folder."
-          },
-          "in_FactsFile": {
-            "type": "string",
-            "description": "CSV of facts that are not on the EOB, matched on file and line",
-            "x-default-expression": "\"denial_test_lines.csv\"",
-            "default": "denial_test_lines.csv"
-          },
-          "in_QueueName": {
-            "type": "string",
-            "description": "Orchestrator queue",
-            "x-default-expression": "\"DenialLines\"",
-            "default": "DenialLines"
-          },
-          "in_QueueFolder": {
-            "type": "string",
-            "description": "Orchestrator folder that holds the queue",
-            "x-default-expression": "\"Shared\"",
-            "default": "Shared"
-          },
-          "in_LoadTestLines": {
-            "type": "boolean",
-            "description": "True also loads the 49 made-up denials in the test set that are not on any PDF",
-            "x-default-expression": "False",
-            "default": false
+            "description": "Allows the Orchestrator folder name where the queue is created to be passed as an argument, instead of only being defined in the configuration file."
           }
         },
         "required": []
