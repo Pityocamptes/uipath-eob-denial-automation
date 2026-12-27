@@ -1,0 +1,167 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Data</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Reads the queue and saved results, fills in the Excel template and emails it. It only reports what earlier emails did not cover, so running it again sends nothing new." DisplayName="Report on the denial queue" sap2010:WorkflowViewState.IdRef="Sequence_142">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="queueLines" />
+      <Variable x:TypeArguments="sd:DataTable" Name="needsPerson" />
+      <Variable x:TypeArguments="sd:DataTable" Name="notes" />
+      <Variable x:TypeArguments="sd:DataTable" Name="allLines" />
+      <Variable x:TypeArguments="sd:DataTable" Name="summary" />
+      <Variable x:TypeArguments="x:String" Name="subject" />
+      <Variable x:TypeArguments="x:String" Name="body" />
+      <Variable x:TypeArguments="x:Int32" Name="newCount" />
+      <Variable x:TypeArguments="x:String" Name="reportedKeys" />
+      <Variable x:TypeArguments="x:String" Name="reportedFile" />
+      <Variable x:TypeArguments="x:String" Name="workbookPath" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Read the settings" UnSafe="False" WorkflowFileName="Framework\InitAllSettings.xaml" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_133">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ConfigFile">Data\Config.xlsx</InArgument>
+        <InArgument x:TypeArguments="s:String[]" x:Key="in_ConfigSheets">[{"Settings", "Constants"}]</InArgument>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="out_Config">[config]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="List of what has been reported" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_134">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[reportedFile]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(config(&quot;ReportFolder&quot;).ToString, &quot;reported.json&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CreateDirectory DisplayName="Make sure the report folder exists" Path="[config(&quot;ReportFolder&quot;).ToString]" sap:VirtualizedContainerService.HintSize="334,120" sap2010:WorkflowViewState.IdRef="CreateDirectory_135" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Get every line in the queue" WorkflowFileName="Workflows\GetQueueLines.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_136">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_QueueLines">[queueLines]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Turn the queue and the saved results into report tables and an email.&#xA;// The queue says what happened to each line. The result files say why, and hold the notes.&#xA;System.Func&lt;Newtonsoft.Json.Linq.JToken, string, string&gt; Text = (from, name) =&gt; from == null || from[name] == null ? &quot;&quot; : from[name].ToString();&#xA;System.Func&lt;string, string&gt; Label = action =&gt; action == &quot;&quot; ? &quot;&quot; : char.ToUpper(action[0]) + action.Substring(1).Replace(&quot;_&quot;, &quot; &quot;);&#xA;System.Func&lt;string, string&gt; Html = value =&gt; System.Net.WebUtility.HtmlEncode(value);&#xA;System.Func&lt;int, string, string&gt; Count = (number, noun) =&gt; number + &quot; &quot; + noun + (number == 1 ? &quot;&quot; : &quot;s&quot;);&#xA;System.Func&lt;string[], System.Data.DataTable&gt; Table = names =&gt;&#xA;{&#xA;    var table = new System.Data.DataTable();&#xA;    foreach (string name in names) table.Columns.Add(name, name == &quot;Billed&quot; || name == &quot;Lines&quot; ? typeof(double) : typeof(string));&#xA;    return table;&#xA;};&#xA;out_NeedsPerson = Table(new[] { &quot;Claim line&quot;, &quot;Problem&quot;, &quot;Claim number&quot;, &quot;Patient&quot;, &quot;Procedure&quot;, &quot;Date of service&quot;, &quot;Billed&quot;, &quot;Denial code&quot;, &quot;Why&quot;, &quot;What to do&quot; });&#xA;out_Notes = Table(new[] { &quot;Claim line&quot;, &quot;Claim number&quot;, &quot;Patient&quot;, &quot;Action&quot;, &quot;Billed&quot;, &quot;Address block&quot;, &quot;Note&quot; });&#xA;out_AllLines = Table(new[] { &quot;Claim line&quot;, &quot;Outcome&quot;, &quot;Claim number&quot;, &quot;Patient&quot;, &quot;Procedure&quot;, &quot;Date of service&quot;, &quot;Billed&quot;, &quot;Denial code&quot;, &quot;Action&quot;, &quot;Why&quot; });&#xA;out_Summary = Table(new[] { &quot;Outcome&quot;, &quot;Lines&quot;, &quot;Billed&quot;, &quot;What happens next&quot; });&#xA;&#xA;// Retry Item adds a new queue item with the same reference, so only the newest one counts.&#xA;var newest = in_QueueLines.Select(text =&gt; Newtonsoft.Json.Linq.JObject.Parse(text))&#xA;    .GroupBy(item =&gt; Text(item, &quot;reference&quot;))&#xA;    .Select(group =&gt; group.OrderByDescending(item =&gt; long.Parse(Text(item, &quot;id&quot;))).First()).ToList();&#xA;var reported = new System.Collections.Generic.HashSet&lt;string&gt;();&#xA;if (!in_IncludeReported &amp;&amp; System.IO.File.Exists(in_ReportedFile))&#xA;    foreach (var key in Newtonsoft.Json.Linq.JArray.Parse(System.IO.File.ReadAllText(in_ReportedFile))) reported.Add(key.ToString());&#xA;var keys = new System.Collections.Generic.List&lt;string&gt;();  // everything this report and earlier ones cover&#xA;&#xA;string[] outcomes = { &quot;Needs a decision&quot;, &quot;Fix the note&quot;, &quot;Robot could not finish&quot;, &quot;Check before use&quot;, &quot;Settled by rules&quot;, &quot;Not worked yet&quot; };&#xA;string[] next = { &quot;A person decides, using the task in Action Center&quot;, &quot;A person fixes the note, using the task in Action Center&quot;,&#xA;    &quot;Use Retry Item in Orchestrator, or work it by hand&quot;, &quot;Someone reads the note or action before it is used&quot;,&#xA;    &quot;Enter the action in the billing system. No review needed.&quot;, &quot;Run WorkDenials&quot; };&#xA;var lineCount = new int[outcomes.Length];&#xA;var billedTotal = new double[outcomes.Length];&#xA;out_NewCount = 0;&#xA;foreach (var item in newest.OrderByDescending(item =&gt; { double amount; double.TryParse(Text(item[&quot;line&quot;], &quot;billed&quot;), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out amount); return amount; }))&#xA;{&#xA;    string reference = Text(item, &quot;reference&quot;), status = Text(item, &quot;status&quot;), queueReason = Text(item, &quot;reason&quot;);&#xA;    string resultPath = System.IO.Path.Combine(in_ResultsFolder, reference.Replace(&quot;|&quot;, &quot;_line_&quot;) + &quot;.json&quot;);&#xA;    var line = item[&quot;line&quot;];&#xA;    var result = System.IO.File.Exists(resultPath) ? Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(resultPath)) : null;&#xA;    bool open = status == &quot;New&quot; || status == &quot;InProgress&quot;;&#xA;    string key = Text(item, &quot;id&quot;) + &quot; &quot; + status;&#xA;    if (!open) keys.Add(key);&#xA;    if (reported.Contains(key)) continue;&#xA;    if (!open) out_NewCount++;&#xA;&#xA;    int outcome;&#xA;    string why, action = &quot;&quot;, todo = null;&#xA;    string expected = &quot;Sent to a person: &quot;;  // how WorkDenials starts the reason when a person has to decide&#xA;    if (open) { outcome = 5; why = status == &quot;InProgress&quot; ? &quot;A robot has it now, or stopped partway&quot; : &quot;Waiting in the queue&quot;; }&#xA;    else if (status == &quot;Failed&quot; &amp;&amp; queueReason.StartsWith(expected)) { outcome = 0; why = queueReason.Substring(expected.Length); }&#xA;    else if (status != &quot;Successful&quot;) { outcome = 2; why = queueReason == &quot;&quot; ? &quot;The queue shows &quot; + status + &quot; with no reason&quot; : queueReason.Split('\n')[0].Trim(); }&#xA;    else if (result == null || Text(result, &quot;status&quot;) != &quot;success&quot;) { outcome = 2; why = &quot;The queue says it was worked, but its saved result is missing&quot;; todo = &quot;Work it by hand. Retry Item only works on failed lines.&quot;; }&#xA;    else&#xA;    {&#xA;        action = Label(Text(result, &quot;action&quot;));&#xA;        var reasons = result[&quot;review_reasons&quot;] as Newtonsoft.Json.Linq.JArray;&#xA;        string review = Text(result, &quot;review&quot;);&#xA;        outcome = review == &quot;flagged&quot; ? 1 : review == &quot;routine&quot; ? 3 : 4;&#xA;        why = outcome == 1 &amp;&amp; reasons != null ? string.Join(&quot;; &quot;, reasons) : Text(result, &quot;reason&quot;);&#xA;    }&#xA;    double billed;&#xA;    double.TryParse(Text(line, &quot;billed&quot;), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out billed);&#xA;    lineCount[outcome]++;&#xA;    billedTotal[outcome] += billed;&#xA;    string procedure = (Text(line, &quot;code&quot;) + &quot; &quot; + Text(line, &quot;description&quot;)).Trim();&#xA;    out_AllLines.Rows.Add(reference, outcomes[outcome], Text(line, &quot;claim_number&quot;), Text(line, &quot;patient_name&quot;), procedure, Text(line, &quot;dos&quot;), billed, Text(line, &quot;reason_codes&quot;), action, why);&#xA;    if (outcome &lt; 3)&#xA;        out_NeedsPerson.Rows.Add(reference, outcomes[outcome], Text(line, &quot;claim_number&quot;), Text(line, &quot;patient_name&quot;), procedure, Text(line, &quot;dos&quot;), billed, Text(line, &quot;reason_codes&quot;), why, todo ?? next[outcome]);&#xA;    if (outcome == 3 &amp;&amp; Text(result, &quot;note_body&quot;) != &quot;&quot;)&#xA;        out_Notes.Rows.Add(reference, Text(line, &quot;claim_number&quot;), Text(line, &quot;patient_name&quot;), action, billed, Text(result, &quot;note_heading&quot;), Text(result, &quot;note_body&quot;));&#xA;}&#xA;&#xA;// A PDF that failed its checks never reaches the queue, so look for PDFs with no saved result.&#xA;int unreadPdfs = 0;&#xA;foreach (string pdf in System.IO.Directory.GetFiles(in_InputFolder, &quot;*.pdf&quot;).OrderBy(path =&gt; path))&#xA;{&#xA;    string name = System.IO.Path.GetFileName(pdf);&#xA;    if (System.IO.File.Exists(System.IO.Path.Combine(in_ExtractedFolder, name + &quot;.json&quot;))) continue;&#xA;    string key = &quot;pdf &quot; + name + &quot; &quot; + System.IO.File.GetLastWriteTimeUtc(pdf).Ticks;&#xA;    keys.Add(key);&#xA;    if (reported.Contains(key)) continue;&#xA;    out_NewCount++;&#xA;    unreadPdfs++;&#xA;    out_NeedsPerson.Rows.Add(name, &quot;PDF not read&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, System.DBNull.Value, &quot;&quot;,&#xA;        &quot;None of its lines are in the queue. It failed its checks, or DenialDispatcher hasn't run since it arrived.&quot;,&#xA;        &quot;Run DenialDispatcher. If it stops on this PDF again, enter it by hand.&quot;);&#xA;}&#xA;&#xA;for (int n = 0; n &lt; outcomes.Length; n++)&#xA;    if (lineCount[n] &gt; 0) out_Summary.Rows.Add(outcomes[n], lineCount[n], billedTotal[n], next[n]);&#xA;if (unreadPdfs &gt; 0) out_Summary.Rows.Add(&quot;PDFs not read (number of files)&quot;, unreadPdfs, System.DBNull.Value, &quot;Run DenialDispatcher, or enter them by hand&quot;);&#xA;&#xA;int manual = lineCount[0] + lineCount[1] + lineCount[2], worked = manual + lineCount[3] + lineCount[4];&#xA;string verb = manual == 1 ? &quot; needs a person&quot; : &quot; need a person&quot;;&#xA;out_Subject = &quot;EOB denials: &quot; + (manual == 0 ? Count(worked, &quot;line&quot;) + &quot; worked, none need a person&quot; : manual + &quot; of &quot; + Count(worked, &quot;line&quot;) + verb)&#xA;    + (unreadPdfs &gt; 0 ? &quot;, &quot; + Count(unreadPdfs, &quot;PDF&quot;) + &quot; not read&quot; : &quot;&quot;);&#xA;&#xA;// No patient names in the email itself. They are only in the workbook.&#xA;string cell = &quot;&lt;td style=\&quot;padding:6px 10px;border-bottom:1px solid #ddd;vertical-align:top\&quot;&gt;&quot;, head = &quot;&lt;th style=\&quot;padding:6px 10px;border-bottom:2px solid #444;text-align:left\&quot;&gt;&quot;;&#xA;var body = new System.Text.StringBuilder(&quot;&lt;div style=\&quot;font-family:Calibri,Arial,sans-serif;font-size:15px;color:#222\&quot;&gt;&quot;);&#xA;if (out_NeedsPerson.Rows.Count == 0)&#xA;    body.Append(&quot;&lt;p&gt;&lt;b&gt;Nothing needs to be processed by hand.&lt;/b&gt;&lt;/p&gt;&quot;);&#xA;else&#xA;{&#xA;    string manualText = manual == 0 ? &quot;&quot; : Count(manual, &quot;line&quot;) + (manual == 1 ? &quot; needs&quot; : &quot; need&quot;) + &quot; to be processed by hand&quot;;&#xA;    string pdfText = unreadPdfs == 0 ? &quot;&quot; : Count(unreadPdfs, &quot;PDF&quot;) + (unreadPdfs == 1 ? &quot; was&quot; : &quot; were&quot;) + &quot; not read&quot;;&#xA;    body.Append(&quot;&lt;p&gt;&lt;b&gt;&quot; + manualText + (manualText != &quot;&quot; &amp;&amp; pdfText != &quot;&quot; ? &quot;, and &quot; : &quot;&quot;) + pdfText + &quot;.&lt;/b&gt;&lt;/p&gt;&lt;table style=\&quot;border-collapse:collapse;font-size:14px\&quot;&gt;&lt;tr&gt;&quot;);&#xA;    foreach (string name in new[] { &quot;Claim line&quot;, &quot;Claim number&quot;, &quot;Billed&quot;, &quot;Denial&quot;, &quot;Why&quot;, &quot;What to do&quot; }) body.Append(head + name + &quot;&lt;/th&gt;&quot;);&#xA;    body.Append(&quot;&lt;/tr&gt;&quot;);&#xA;    foreach (System.Data.DataRow row in out_NeedsPerson.Rows.Cast&lt;System.Data.DataRow&gt;().Take(25))&#xA;    {&#xA;        string amount = row[&quot;Billed&quot;] == System.DBNull.Value ? &quot;&quot; : ((double)row[&quot;Billed&quot;]).ToString(&quot;$#,##0.00&quot;, System.Globalization.CultureInfo.InvariantCulture);&#xA;        body.Append(&quot;&lt;tr&gt;&quot;);&#xA;        foreach (string value in new[] { row[&quot;Claim line&quot;].ToString(), row[&quot;Claim number&quot;].ToString(), amount, row[&quot;Denial code&quot;].ToString(), row[&quot;Problem&quot;] + &quot;: &quot; + row[&quot;Why&quot;], row[&quot;What to do&quot;].ToString() })&#xA;            body.Append(cell + Html(value) + &quot;&lt;/td&gt;&quot;);&#xA;        body.Append(&quot;&lt;/tr&gt;&quot;);&#xA;    }&#xA;    body.Append(&quot;&lt;/table&gt;&quot;);&#xA;    if (out_NeedsPerson.Rows.Count &gt; 25) body.Append(&quot;&lt;p&gt;&quot; + (out_NeedsPerson.Rows.Count - 25) + &quot; more are on the Needs a person sheet.&lt;/p&gt;&quot;);&#xA;}&#xA;if (lineCount[3] + lineCount[4] + lineCount[5] &gt; 0)&#xA;{&#xA;    body.Append(&quot;&lt;p&gt;The rest:&lt;/p&gt;&lt;ul&gt;&quot;);&#xA;    if (out_Notes.Rows.Count &gt; 0) body.Append(&quot;&lt;li&gt;&quot; + Count(out_Notes.Rows.Count, &quot;drafted note&quot;) + &quot; to read before sending. The text is on the Notes to read sheet.&lt;/li&gt;&quot;);&#xA;    int check = lineCount[3] - out_Notes.Rows.Count;&#xA;    if (check &gt; 0) body.Append(&quot;&lt;li&gt;&quot; + Count(check, &quot;line&quot;) + &quot; where the AI model chose the action. Check &quot; + (check == 1 ? &quot;it&quot; : &quot;them&quot;) + &quot; before use.&lt;/li&gt;&quot;);&#xA;    if (lineCount[4] &gt; 0) body.Append(&quot;&lt;li&gt;&quot; + Count(lineCount[4], &quot;line&quot;) + &quot; settled by rules, no review needed. The robot doesn't post to the billing system, so the action still has to be entered.&lt;/li&gt;&quot;);&#xA;    if (lineCount[5] &gt; 0) body.Append(&quot;&lt;li&gt;&quot; + Count(lineCount[5], &quot;line&quot;) + &quot; still waiting for WorkDenials.&lt;/li&gt;&quot;);&#xA;    body.Append(&quot;&lt;/ul&gt;&quot;);&#xA;}&#xA;body.Append(&quot;&lt;p&gt;Every line is in the attached workbook.&lt;/p&gt;&lt;/div&gt;&quot;);&#xA;out_Body = body.ToString();&#xA;&#xA;if (out_NeedsPerson.Rows.Count == 0) out_NeedsPerson.Rows.Add(&quot;Nothing needs to be processed by hand&quot;);&#xA;if (out_Notes.Rows.Count == 0) out_Notes.Rows.Add(&quot;No notes in this report&quot;);&#xA;if (out_AllLines.Rows.Count == 0) out_AllLines.Rows.Add(&quot;No lines in this report&quot;);&#xA;if (!in_IncludeReported) keys.AddRange(reported.Where(key =&gt; !keys.Contains(key)));&#xA;out_ReportedKeys = new Newtonsoft.Json.Linq.JArray(keys).ToString();&#xA;" DisplayName="Sort the lines and write the email" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_137">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_QueueLines">[queueLines]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ResultsFolder">[config(&quot;ResultsFolder&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_InputFolder">[config(&quot;InputFolder&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ExtractedFolder">[config(&quot;ExtractedFolder&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ReportedFile">[reportedFile]</InArgument>
+        <InArgument x:TypeArguments="x:Boolean" x:Key="in_IncludeReported">[CBool(config(&quot;IncludeReported&quot;))]</InArgument>
+        <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_NeedsPerson">[needsPerson]</OutArgument>
+        <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_Notes">[notes]</OutArgument>
+        <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_AllLines">[allLines]</OutArgument>
+        <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_Summary">[summary]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Subject">[subject]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Body">[body]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="out_NewCount">[newCount]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_ReportedKeys">[reportedKeys]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <If DisplayName="Anything new?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_140">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[newCount = 0]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_140">
+    <ui:LogMessage DisplayName="Log nothing new" sap2010:WorkflowViewState.IdRef="LogMessage_138" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Nothing new since the last report, so no email&quot;]" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_140">
+    <ui:LogMessage DisplayName="Log the headline" sap2010:WorkflowViewState.IdRef="LogMessage_139" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[subject]" />
+    <Assign DisplayName="Name the workbook" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_123">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[workbookPath]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(config(&quot;ReportFolder&quot;).ToString, &quot;EOB denials &quot; + Now.ToString(&quot;yyyy-MM-dd HHmmss&quot;) + &quot;.xlsx&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[workbookPath]" DisplayName="Start from the template" Overwrite="True" Path="[&quot;Data\Report_Template.xlsx&quot;]" sap2010:WorkflowViewState.IdRef="CopyFile_c_124" />
+    <ui:WriteRange StartingCell="A1" WorkbookPathResource="{x:Null}" DataTable="[needsPerson]" DisplayName="Fill in Needs a person" sap2010:WorkflowViewState.IdRef="WriteRange_w_125" SheetName="Needs a person" WorkbookPath="[workbookPath]" />
+    <ui:WriteRange StartingCell="A1" WorkbookPathResource="{x:Null}" DataTable="[notes]" DisplayName="Fill in Notes to read" sap2010:WorkflowViewState.IdRef="WriteRange_w_126" SheetName="Notes to read" WorkbookPath="[workbookPath]" />
+    <ui:WriteRange StartingCell="A1" WorkbookPathResource="{x:Null}" DataTable="[allLines]" DisplayName="Fill in All lines" sap2010:WorkflowViewState.IdRef="WriteRange_w_127" SheetName="All lines" WorkbookPath="[workbookPath]" />
+    <ui:WriteRange StartingCell="A1" WorkbookPathResource="{x:Null}" DataTable="[summary]" DisplayName="Fill in Summary" sap2010:WorkflowViewState.IdRef="WriteRange_w_128" SheetName="Summary" WorkbookPath="[workbookPath]" />
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Save the email text next to it" FileName="[System.IO.Path.ChangeExtension(workbookPath, &quot;.html&quot;)]" Text="[body]" sap:VirtualizedContainerService.HintSize="334,175" sap2010:WorkflowViewState.IdRef="WriteTextFile_129" />
+    <ui:LogMessage DisplayName="Log where the workbook is" sap2010:WorkflowViewState.IdRef="LogMessage_130" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;Workbook saved: &quot; + workbookPath]" />
+    <If DisplayName="Send it?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_If_132">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[CBool(config(&quot;SendEmail&quot;))]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_IfThen_If_132">
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Email the report" WorkflowFileName="Workflows\SendReport.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_121">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Subject">[subject]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Body">[body]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_WorkbookPath">[workbookPath]</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Remember what was reported" FileName="[reportedFile]" Text="[reportedKeys]" sap:VirtualizedContainerService.HintSize="334,175" sap2010:WorkflowViewState.IdRef="WriteTextFile_122" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_IfElse_If_132">
+    <ui:LogMessage DisplayName="Log that nothing was sent" sap2010:WorkflowViewState.IdRef="LogMessage_131" sap:VirtualizedContainerService.HintSize="416,175" Level="Warn" Message="[&quot;SendEmail is FALSE, so nothing was sent and these lines will be reported again next time&quot;]" />
+        </Sequence>
+      </If.Else>
+    </If>
+        </Sequence>
+      </If.Else>
+    </If>
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_141" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;DenialReporter finished&quot;]" />
+  </Sequence>
+</Activity>
