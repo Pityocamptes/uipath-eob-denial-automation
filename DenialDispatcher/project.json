@@ -4,6 +4,7 @@
   "description": "Loads one DenialLines queue item per claim line",
   "main": "Main.xaml",
   "dependencies": {
+    "UiPath.Excel.Activities": "[3.3.1]",
     "UiPath.System.Activities": "[26.12.0]"
   },
   "webServices": [],
