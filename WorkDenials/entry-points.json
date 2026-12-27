@@ -3,16 +3,18 @@
   "entryPoints": [
     {
       "filePath": "Main.xaml",
-      "uniqueId": "cdd83938-8dd2-477b-961a-1bc7a96c0617",
+      "uniqueId": "d79920d0-19ae-4c3a-acf6-7c3a56ed4438",
       "type": "process",
       "input": {
         "type": "object",
         "properties": {
           "in_OrchestratorQueueName": {
-            "type": "string"
+            "type": "string",
+            "description": "Allows the Orchestrator queue name to be passed as an argument, instead of only being defined in the configuration file."
           },
           "in_OrchestratorQueueFolder": {
-            "type": "string"
+            "type": "string",
+            "description": "Allows the Orchestrator folder name where the queue is created to be passed as an argument, instead of only being defined in the configuration file."
           }
         },
         "required": []
