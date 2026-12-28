@@ -1,6 +1,6 @@
 # EOB Denial Automation (UiPath)
 
-A UiPath dispatcher, performer and reporter that take EOB PDFs to worked denials. The dispatcher reads each PDF with Document Understanding and queues its claim lines. The performer has a local AI agent decide each line and draft the note, and sends whatever needs a person to Action Center. The reporter emails an Excel workbook of the results and lists what has to be processed by hand. All data is fake.
+A UiPath dispatcher, performer and reporter that take EOB PDFs to worked denials. The dispatcher reads each PDF with Document Understanding and queues its claim lines. The performer runs a denial agent on each line: rules or a local AI model choose the action, and code writes the note from a template. Whatever needs a person goes to Action Center. The reporter emails an Excel workbook of the results and lists what has to be processed by hand. All data is fake.
 
 It builds on two other repos:
 
@@ -51,7 +51,7 @@ The email opens with what needs a person, and why. The workbook has four sheets:
 | Fix the note | Yes, with the task in Action Center |
 | Robot could not finish | Yes: use **Retry Item**, or work it by hand |
 | PDF not read | Yes: run `DenialDispatcher` again, or enter it by hand. These never reach the queue, so the reporter looks for PDFs with no saved result. |
-| Check before use | A quick read. The model wrote the note or chose the action. |
+| Check before use | A quick read. There is a note to send, or the model chose the action. |
 | Settled by rules | No review. The action still has to be entered in the billing system. |
 
 - **It is safe to rerun.** Each report covers only what earlier emails didn't, so a second run sends nothing. A line put back with **Retry Item** is reported again once it finishes. If the job stops between sending and saving its list, the next run repeats that report.
@@ -64,7 +64,7 @@ The email opens with what needs a person, and why. The workbook has four sheets:
 
 **All three projects run end to end on an attended robot,** started from Studio 27.0.208, with real Document Understanding, a real Orchestrator queue, the local model, Action Center and Outlook.
 
-What has run, using one PDF from each payer layout (5 claim lines):
+What has run, using one PDF from each payer layout (5 claim lines). These runs were on December 26, when the model still wrote the notes:
 
 | Test | Result |
 |---|---|
@@ -76,6 +76,8 @@ What has run, using one PDF from each payer layout (5 claim lines):
 | Email the report | 13 seconds. The email arrived with the workbook attached and listed the 1 line of 5 that needs a person. |
 | Run the reporter again | 8 seconds. Nothing new, so no email. |
 | Creating the task failed (since fixed) | The queue retried the line twice, then stopped. Retry Item put it back. |
+
+**The agent has changed since then.** Code now writes every note from a template, so a CO-97 line no longer calls the model. `work_line.py` still returns every field these projects read, so nothing in them had to change, but they haven't been rerun with it yet. The [Power Automate version](https://github.com/Pityocamptes/powerautomate-eob-denials) has: 49 generated denials, 0 wrong actions and 24 notes that all read correctly.
 
 Tested outside Studio: all 14 EOBs (81 lines) through the code steps, all 130 test lines through the real `work_line.py` with a stand-in model, and a rerun after stopping at each of the 81 lines in turn.
 
@@ -155,9 +157,9 @@ Your project needs an Explanation of Benefits group with Claim Number, Member ID
 
 ## What to expect from the 14 sample PDFs
 
-81 queue items: 63 are payments or patient balances that rules settle, 16 need a CO-97 note, and 2 go to a person because modifier facts are missing. At about a minute a note and 5 seconds for everything else, allow 20 to 30 minutes.
+81 queue items: 63 are payments or patient balances that rules settle, 16 need a CO-97 note, and 2 go to a person because modifier facts are missing. Rules decide all of them and code writes the notes, so none should call the model. A line that rules settled took about 5 seconds, so 10 to 15 minutes is a fair guess for the full set. It hasn't been timed.
 
-The PDFs only contain CO-97 denials. Set `LoadTestLines` to TRUE in the dispatcher's `Config.xlsx` to also load the 49 made-up denials, which cover the other codes.
+The PDFs only contain CO-97 denials. Set `LoadTestLines` to TRUE in the dispatcher's `Config.xlsx` to also load the 49 made-up denials, which cover the other codes. The model decides 26 of those.
 
 ## Limits
 
