@@ -64,26 +64,47 @@ The email opens with what needs a person, and why. The workbook has four sheets:
 
 **All three projects run end to end on an attended robot,** started from Studio 27.0.208, with real Document Understanding, a real Orchestrator queue, the local model, Action Center and Outlook.
 
-What has run, using one PDF from each payer layout (5 claim lines). These runs were on December 26, when the model still wrote the notes:
+**The full set of 14 sample PDFs has been run,** two scans included. `scripts/check_run.py` compared the saved files with the agent repo's answer keys:
+
+| Check | Result |
+|---|---|
+| Reading the PDFs | 14 of 14 read, 81 of 81 lines found |
+| Fields read | 623 checked, 0 differences. Capital letters and extra spaces are ignored. |
+| Billed total | $197,234.81, the same as the key |
+| Actions | 81 of 81 correct, 0 wrong |
+| Sent to a person | 2, both missing their modifier facts, as intended |
+| Notes | 16 CO-97 notes, 0 flagged |
+| Lines decided by the model | 0. Rules settle every line in these PDFs. |
+
+76 of the 81 lines ran on December 28, 2026, with the current agent. The other 5 ran on December 26, when the model still wrote the notes, so 13 of the 16 notes come from the template and 3 from the model.
+
+| Time | December 28 | December 26 |
+|---|---|---|
+| Read a PDF | about 30 seconds | up to 53 seconds |
+| A line that rules settle | 4 to 7 seconds | 5 seconds |
+| A CO-97 line with a note | 4 to 7 seconds | 52 to 63 seconds |
+| 73 lines in one run | 6 minutes 19 seconds | not run |
+
+The report for those 76 lines matched the key too: 1 needs a decision, 13 notes to read and 62 settled by rules.
+
+These are fake EOBs in two layouts, so this shows the process works from end to end. It doesn't show how well it would read a real payer's EOBs.
+
+Also run on December 26, with one PDF from each layout:
 
 | Test | Result |
 |---|---|
-| Dispatch a new PDF | 53 seconds, most of it Document Understanding. Totals matched, 2 lines queued. |
 | Run the dispatcher again | 11 seconds for both PDFs. All 5 lines found in the queue, nothing added, no PDF read again. |
-| CO-97 lines that need a note (3) | All 3 came back as appeals with a drafted note that passed the checker, in 52 to 63 seconds each |
-| A line that rules settle | 5 seconds, no model call |
-| A line missing its modifier facts | Sent to a person with an Action Center task showing the claim details and decision choices, not retried |
 | Email the report | 13 seconds. The email arrived with the workbook attached and listed the 1 line of 5 that needs a person. |
 | Run the reporter again | 8 seconds. Nothing new, so no email. |
 | Creating the task failed (since fixed) | The queue retried the line twice, then stopped. Retry Item put it back. |
 
-**The agent has changed since then.** Code now writes every note from a template, so a CO-97 line no longer calls the model. `work_line.py` still returns every field these projects read, so nothing in them had to change, but they haven't been rerun with it yet. The [Power Automate version](https://github.com/Pityocamptes/powerautomate-eob-denials) has: 49 generated denials, 0 wrong actions and 24 notes that all read correctly.
+The PDFs only contain CO-97 denials. The [Power Automate version](https://github.com/Pityocamptes/powerautomate-eob-denials) has also run the 49 generated denials, which cover the other codes: 48 correct, 1 sent to a person that didn't need to be, and 0 wrong.
 
 Tested outside Studio: all 14 EOBs (81 lines) through the code steps, all 130 test lines through the real `work_line.py` with a stand-in model, and a rerun after stopping at each of the 81 lines in turn.
 
 The report was also tested outside Studio on 130 worked lines, plus failed lines, retries, a lost result and an unread PDF.
 
-Not run yet: the full set of 14 PDFs, a "Fix the note" task from a flagged note, and an unattended robot.
+Not run yet in UiPath: the 49 generated denials, a "Fix the note" task from a flagged note, and an unattended robot.
 
 ## Setup
 
@@ -155,9 +176,18 @@ Your project needs an Explanation of Benefits group with Claim Number, Member ID
 - Add a Text asset named `DenialReportTo` to the `Shared` folder with who gets the report. Separate addresses with `;`.
 - Set `SendEmail` to TRUE.
 
+**9. Check the run.** This compares what the robots saved with the answer keys in the agent repo. It only works for the 14 sample PDFs.
+
+```powershell
+cd C:\Users\YourName\Projects\uipath-eob-denial-automation
+..\eob-denial-agent\.venv\Scripts\python.exe scripts\check_run.py
+```
+
+It lists every line in `robot_data\run_check.csv`.
+
 ## What to expect from the 14 sample PDFs
 
-81 queue items: 63 are payments or patient balances that rules settle, 16 need a CO-97 note, and 2 go to a person because modifier facts are missing. Rules decide all of them and code writes the notes, so none should call the model. A line that rules settled took about 5 seconds, so 10 to 15 minutes is a fair guess for the full set. It hasn't been timed.
+81 queue items: 63 are payments or patient balances that rules settle, 16 need a CO-97 note, and 2 go to a person because modifier facts are missing. Rules decide all of them and code writes the notes, so none call the model. The performer needs about 7 minutes for all 81. Reading the PDFs takes about 30 seconds each.
 
 The PDFs only contain CO-97 denials. Set `LoadTestLines` to TRUE in the dispatcher's `Config.xlsx` to also load the 49 made-up denials, which cover the other codes. The model decides 26 of those.
 
