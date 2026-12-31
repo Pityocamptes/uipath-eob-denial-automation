@@ -1,0 +1,126 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="GetQueueLines"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Settings from Config.xlsx" Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="One JSON text per queue item" Name="out_QueueLines" Type="OutArgument(scg:List(x:String))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Data</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Reads the queue in pages, because Orchestrator returns at most 100 items per call. It only reads, so it never takes work from WorkDenials." DisplayName="Get every line in the queue" sap2010:WorkflowViewState.IdRef="Sequence_112">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:IEnumerable(ui:QueueItem)" Name="page" />
+      <Variable x:TypeArguments="x:Int32" Name="pageSize" />
+      <Variable x:TypeArguments="x:Int32" Name="pageCount" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log start" sap2010:WorkflowViewState.IdRef="LogMessage_106" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[START] GetQueueLines from &quot; + in_Config(&quot;OrchestratorQueueName&quot;).ToString]" />
+    <Assign DisplayName="Start with none" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_107">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[out_QueueLines]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[New List(Of String)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Items per call" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_108">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[pageSize]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[CInt(in_Config(&quot;MaxLinesPerCall&quot;))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <DoWhile Condition="[pageCount = pageSize]" DisplayName="Until a page is not full" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="DoWhile_w_109">
+      <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_110">
+        <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Try up to 3 times" sap:VirtualizedContainerService.HintSize="382,487" NumberOfRetries="3" sap2010:WorkflowViewState.IdRef="RetryScope_102">
+      <ui:RetryScope.ActivityBody>
+        <ActivityAction>
+          <Sequence DisplayName="Action" sap2010:WorkflowViewState.IdRef="Sequence_103">
+            <sap:WorkflowViewStateService.ViewState>
+  <scg:Dictionary x:TypeArguments="x:String, x:Object">
+    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+  </scg:Dictionary>
+</sap:WorkflowViewStateService.ViewState>
+    <ui:GetQueueItems Duration="{x:Null}" From="{x:Null}" Priority="{x:Null}" Reference="{x:Null}" TimeoutMS="{x:Null}" To="{x:Null}" DisplayName="Get the next queue items" FolderPath="[in_Config(&quot;OrchestratorQueueFolder&quot;).ToString]" QueueItemStates="New, InProgress, Failed, Successful, Abandoned" QueueName="[in_Config(&quot;OrchestratorQueueName&quot;).ToString]" Result="[page]" Skip="[out_QueueLines.Count]" Top="[pageSize]" sap:VirtualizedContainerService.HintSize="334,194" sap2010:WorkflowViewState.IdRef="GetQueueItems_101" />
+          </Sequence>
+        </ActivityAction>
+      </ui:RetryScope.ActivityBody>
+      <ui:RetryScope.Condition>
+        <ActivityFunc x:TypeArguments="x:Boolean" />
+      </ui:RetryScope.Condition>
+    </ui:RetryScope>
+    <Assign DisplayName="How many came back" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_104">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[pageCount]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[page.Count]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Keep what the report needs" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_105">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[out_QueueLines]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[out_QueueLines.Concat(page.Select(Function(x) Newtonsoft.Json.JsonConvert.SerializeObject(New Dictionary(Of String, Object) From {{&quot;id&quot;, x.Id}, {&quot;reference&quot;, x.Reference}, {&quot;status&quot;, x.Status.ToString}, {&quot;reason&quot;, If(x.ProcessingException Is Nothing, &quot;&quot;, x.ProcessingException.Reason)}, {&quot;line&quot;, x.SpecificContent}}))).ToList]</InArgument>
+      </Assign.Value>
+    </Assign>
+      </Sequence>
+    </DoWhile>
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_111" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;[END] GetQueueLines: &quot; + out_QueueLines.Count.ToString + &quot; queue items&quot;]" />
+  </Sequence>
+</Activity>

@@ -1,0 +1,255 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Data</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Diagnostics.Process</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Reads the finished Action Center tasks and saves each answer next to the result. It only reads from Orchestrator. Safe to rerun: an answer that is already saved is skipped." DisplayName="Record what people decided" sap2010:WorkflowViewState.IdRef="Sequence_28">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="config" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="tasks" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="queueLines" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="picks" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="notUsed" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="answers" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="reviews" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="unusable" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="saved" />
+      <Variable x:TypeArguments="x:Int32" Name="already" />
+      <Variable x:TypeArguments="x:Int32" Name="waiting" />
+      <Variable x:TypeArguments="x:Int32" Name="overrideCount" />
+      <Variable x:TypeArguments="x:Int32" Name="taskStatus" />
+      <Variable x:TypeArguments="x:String" Name="taskJson" />
+      <Variable x:TypeArguments="x:String" Name="output" />
+      <Variable x:TypeArguments="x:String" Name="dataFolder" />
+      <Variable x:TypeArguments="x:String" Name="reviewsFolder" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Read the settings" UnSafe="False" WorkflowFileName="Framework\InitAllSettings.xaml" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ConfigFile">Data\Config.xlsx</InArgument>
+        <InArgument x:TypeArguments="s:String[]" x:Key="in_ConfigSheets">[{"Settings", "Constants"}]</InArgument>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="out_Config">[config]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Assign DisplayName="Folder that holds the results folder" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[dataFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.GetDirectoryName(config(&quot;ResultsFolder&quot;).ToString.TrimEnd(&quot;\&quot;c))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Reviews folder, next to the results" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[reviewsFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[System.IO.Path.Combine(dataFolder, &quot;reviews&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="No answers yet" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[answers]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[New List(Of String)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Get every review task" WorkflowFileName="Workflows\GetTasks.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Tasks">[tasks]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Get every line in the queue" WorkflowFileName="Workflows\GetQueueLines.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_QueueLines">[queueLines]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Decide which finished tasks still have to be read, one per claim line at most.&#xA;System.Func&lt;Newtonsoft.Json.Linq.JToken, string, string&gt; Text = (from, name) =&gt; from == null || from[name] == null ? &quot;&quot; : from[name].ToString();&#xA;var kinds = new System.Collections.Generic.Dictionary&lt;string, string&gt; { { &quot;Needs a decision: &quot;, &quot;decision&quot; }, { &quot;Fix the note: &quot;, &quot;note&quot; }, { &quot;Read the note: &quot;, &quot;note&quot; } };&#xA;string expected = &quot;Sent to a person: &quot;;  // how WorkDenials starts the reason when a person has to decide&#xA;out_Picks = new System.Collections.Generic.List&lt;string&gt;();&#xA;out_Messages = new System.Collections.Generic.List&lt;string&gt;();&#xA;out_Already = 0;&#xA;out_Waiting = 0;&#xA;&#xA;// Put the review tasks under their claim line. The title is the kind of task, then the line.&#xA;var tasks = new System.Collections.Generic.Dictionary&lt;string, System.Collections.Generic.List&lt;Newtonsoft.Json.Linq.JObject&gt;&gt;();&#xA;foreach (string text in in_Tasks)&#xA;{&#xA;    var task = Newtonsoft.Json.Linq.JObject.Parse(text);&#xA;    foreach (var kind in kinds)&#xA;        if (Text(task, &quot;Title&quot;).StartsWith(kind.Key))&#xA;        {&#xA;            task[&quot;kind&quot;] = kind.Value;&#xA;            string line = Text(task, &quot;Title&quot;).Substring(kind.Key.Length).Trim();&#xA;            if (!tasks.ContainsKey(line)) tasks[line] = new System.Collections.Generic.List&lt;Newtonsoft.Json.Linq.JObject&gt;();&#xA;            tasks[line].Add(task);&#xA;        }&#xA;}&#xA;&#xA;// Retry Item adds a new queue item with the same reference, so only the newest one counts.&#xA;var newest = in_QueueLines.Select(text =&gt; Newtonsoft.Json.Linq.JObject.Parse(text))&#xA;    .GroupBy(item =&gt; Text(item, &quot;reference&quot;))&#xA;    .Select(group =&gt; group.OrderByDescending(item =&gt; long.Parse(Text(item, &quot;id&quot;))).First()).ToList();&#xA;foreach (var item in newest)&#xA;{&#xA;    string reference = Text(item, &quot;reference&quot;), id = Text(item, &quot;id&quot;), status = Text(item, &quot;status&quot;);&#xA;    bool decision = status == &quot;Failed&quot; &amp;&amp; Text(item, &quot;reason&quot;).StartsWith(expected);&#xA;    if (!decision &amp;&amp; status != &quot;Successful&quot;) continue;  // not worked yet, or it broke&#xA;    string file = System.IO.Path.Combine(in_ReviewsFolder, reference.Replace(&quot;|&quot;, &quot;_line_&quot;) + &quot;.json&quot;);&#xA;    if (System.IO.File.Exists(file) &amp;&amp; Text(Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(file)), &quot;queue_id&quot;) == id)&#xA;    {&#xA;        out_Already++;&#xA;        continue;&#xA;    }&#xA;    var all = !tasks.ContainsKey(reference) ? new System.Collections.Generic.List&lt;Newtonsoft.Json.Linq.JObject&gt;()&#xA;        : tasks[reference].Where(task =&gt; Text(task, &quot;kind&quot;) == (decision ? &quot;decision&quot; : &quot;note&quot;)).OrderByDescending(task =&gt; long.Parse(Text(task, &quot;Id&quot;))).ToList();&#xA;    // Newer tasks carry the queue item's ID. Older ones don't, so for those only the newest task can be trusted.&#xA;    var tagged = all.Where(task =&gt; Text(task, &quot;ExternalTag&quot;) == id).ToList();&#xA;    Newtonsoft.Json.Linq.JObject pick = null;&#xA;    if (tagged.Count &gt; 0) pick = tagged.FirstOrDefault(task =&gt; Text(task, &quot;Status&quot;) == &quot;Completed&quot;);&#xA;    else if (all.Count &gt; 0 &amp;&amp; all.All(task =&gt; Text(task, &quot;ExternalTag&quot;) == &quot;&quot;)) pick = Text(all[0], &quot;Status&quot;) == &quot;Completed&quot; ? all[0] : null;&#xA;    if (pick == null)&#xA;    {&#xA;        if (decision || tagged.Count &gt; 0) out_Waiting++;&#xA;        continue;&#xA;    }&#xA;    foreach (var task in all)&#xA;        if (Text(task, &quot;Id&quot;) != Text(pick, &quot;Id&quot;) &amp;&amp; Text(task, &quot;Status&quot;) == &quot;Completed&quot;)&#xA;            out_Messages.Add(reference + &quot;: task &quot; + Text(task, &quot;Id&quot;) + &quot; was for an earlier try, so its answer wasn't used&quot;);&#xA;    out_Picks.Add(new Newtonsoft.Json.Linq.JObject { { &quot;task_id&quot;, Text(pick, &quot;Id&quot;) }, { &quot;kind&quot;, Text(pick, &quot;kind&quot;) }, { &quot;queue_id&quot;, id }, { &quot;reference&quot;, reference }, { &quot;line&quot;, item[&quot;line&quot;] } }.ToString(Newtonsoft.Json.Formatting.None));&#xA;}&#xA;" DisplayName="Find the answers to read" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_7">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_Tasks">[tasks]</InArgument>
+        <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_QueueLines">[queueLines]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ReviewsFolder">[reviewsFolder]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Picks">[picks]</OutArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Messages">[notUsed]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="out_Already">[already]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="out_Waiting">[waiting]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="For each answer" sap:VirtualizedContainerService.HintSize="400,200" Values="[picks]" sap2010:WorkflowViewState.IdRef="ForEach_14">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="pick" />
+          </ActivityAction.Argument>
+  <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_15">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Try up to 3 times" sap:VirtualizedContainerService.HintSize="382,487" NumberOfRetries="3" sap2010:WorkflowViewState.IdRef="RetryScope_11">
+      <ui:RetryScope.ActivityBody>
+        <ActivityAction>
+  <Sequence DisplayName="Action" sap2010:WorkflowViewState.IdRef="Sequence_12">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Read the answer" FolderPath="[config(&quot;OrchestratorQueueFolder&quot;).ToString]" Method="GET" RelativeEndpoint="[&quot;/tasks/GenericTasks/GetTaskDataById?taskId=&quot; + Newtonsoft.Json.Linq.JObject.Parse(pick)(&quot;task_id&quot;).ToString]" Result="[taskJson]" StatusCode="[taskStatus]" sap:VirtualizedContainerService.HintSize="416,175" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_8" />
+    <If DisplayName="Did it work?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_9">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[taskStatus &lt;&gt; 200]</InArgument>
+      </If.Condition>
+      <If.Then>
+        <Throw DisplayName="Stop with the reason" Exception="[New Exception(&quot;Orchestrator answered HTTP &quot; + taskStatus.ToString + &quot; when reading a task&quot;)]" sap:VirtualizedContainerService.HintSize="416,118" sap2010:WorkflowViewState.IdRef="Throw_10" />
+      </If.Then>
+    </If>
+  </Sequence>
+        </ActivityAction>
+      </ui:RetryScope.ActivityBody>
+      <ui:RetryScope.Condition>
+        <ActivityFunc x:TypeArguments="x:Boolean" />
+      </ui:RetryScope.Condition>
+    </ui:RetryScope>
+    <Assign DisplayName="Keep it with its line" sap:VirtualizedContainerService.HintSize="600,175" sap2010:WorkflowViewState.IdRef="Assign_13">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[answers]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[answers.Concat({&quot;{&quot;&quot;pick&quot;&quot;:&quot; + pick + &quot;,&quot;&quot;task&quot;&quot;:&quot; + taskJson + &quot;}&quot;}).ToList]</InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Turn the answers into review records, and write the list that record_review.py checks.&#xA;System.Func&lt;Newtonsoft.Json.Linq.JToken, string, string&gt; Text = (from, name) =&gt; from == null || from.Type != Newtonsoft.Json.Linq.JTokenType.Object || from[name] == null ? &quot;&quot; : from[name].ToString();&#xA;out_Reviews = new System.Collections.Generic.List&lt;string&gt;();&#xA;out_Messages = new System.Collections.Generic.List&lt;string&gt;();&#xA;var check = new Newtonsoft.Json.Linq.JArray();&#xA;Newtonsoft.Json.JsonConvert.DefaultSettings = null;&#xA;foreach (string text in in_Answers)&#xA;{&#xA;    // Keep dates as the text Orchestrator sent&#xA;    var reader = new Newtonsoft.Json.JsonTextReader(new System.IO.StringReader(text)) { DateParseHandling = Newtonsoft.Json.DateParseHandling.None };&#xA;    var answer = Newtonsoft.Json.Linq.JObject.Load(reader);&#xA;    var pick = answer[&quot;pick&quot;];&#xA;    var task = answer[&quot;task&quot;];&#xA;    var data = task[&quot;data&quot;];&#xA;    string reference = Text(pick, &quot;reference&quot;), decision = Text(data, &quot;decision&quot;);&#xA;    if (decision == &quot;&quot; || Text(data, &quot;reference&quot;) != reference || Text(task, &quot;organizationUnitFullyQualifiedName&quot;) != in_Folder)&#xA;    {&#xA;        out_Messages.Add(reference + &quot;: task &quot; + Text(pick, &quot;task_id&quot;) + &quot; has no decision for this line, so it wasn't used&quot;);&#xA;        continue;&#xA;    }&#xA;    var line = new Newtonsoft.Json.Linq.JObject();&#xA;    foreach (var field in (Newtonsoft.Json.Linq.JObject)pick[&quot;line&quot;])&#xA;        line[field.Key] = field.Value.Type == Newtonsoft.Json.Linq.JTokenType.Null ? &quot;&quot; : System.Convert.ToString(((Newtonsoft.Json.Linq.JValue)field.Value).Value, System.Globalization.CultureInfo.InvariantCulture);&#xA;    string kind = Text(pick, &quot;kind&quot;), known = Text(data, &quot;known&quot;);&#xA;    // Fixing a note doesn't change the action, so only a decision can be an override.&#xA;    check.Add(new Newtonsoft.Json.Linq.JObject { { &quot;line&quot;, line }, { &quot;action&quot;, decision }, { &quot;known&quot;, kind == &quot;decision&quot; ? known : &quot;&quot; }, { &quot;note&quot;, Text(data, &quot;comment&quot;) } });&#xA;    out_Reviews.Add(new Newtonsoft.Json.Linq.JObject {&#xA;        { &quot;reference&quot;, reference }, { &quot;queue_id&quot;, Text(pick, &quot;queue_id&quot;) }, { &quot;task_id&quot;, Text(pick, &quot;task_id&quot;) }, { &quot;kind&quot;, kind },&#xA;        { &quot;decision&quot;, decision }, { &quot;comment&quot;, Text(data, &quot;comment&quot;) }, { &quot;note&quot;, kind == &quot;note&quot; ? Text(data, &quot;note&quot;) : &quot;&quot; }, { &quot;known&quot;, known },&#xA;        { &quot;answered_by&quot;, Text(task[&quot;completedByUser&quot;], &quot;displayName&quot;) }, { &quot;answered_at&quot;, Text(task, &quot;completionTime&quot;) } }.ToString());&#xA;}&#xA;System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(in_CheckFile));&#xA;System.IO.File.WriteAllText(in_CheckFile, check.ToString(), new System.Text.UTF8Encoding(false));&#xA;" DisplayName="Turn the answers into reviews" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_16">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_Answers">[answers]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Folder">[config(&quot;OrchestratorQueueFolder&quot;).ToString]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_CheckFile">[System.IO.Path.Combine(dataFolder, &quot;run&quot;, &quot;reviews.json&quot;)]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Reviews">[reviews]</OutArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Messages">[unusable]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <If DisplayName="Any new answers?" sap:VirtualizedContainerService.HintSize="400,200" sap2010:WorkflowViewState.IdRef="If_22">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">[reviews.Count &gt; 0]</InArgument>
+      </If.Condition>
+      <If.Then>
+  <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_23">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Check for overrides" WorkflowFileName="Workflows\RunRecordReview.xaml" UnSafe="False" sap:VirtualizedContainerService.HintSize="400,100" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_17">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[config]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Arguments">[&quot;record_review.py --in &quot;&quot;&quot; + System.IO.Path.Combine(dataFolder, &quot;run&quot;, &quot;reviews.json&quot;) + &quot;&quot;&quot; --overrides &quot;&quot;&quot; + System.IO.Path.Combine(dataFolder, &quot;overrides_to_add.csv&quot;) + &quot;&quot;&quot;&quot;]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_Output">[output]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:InvokeCode ContinueOnError="{x:Null}" Code="// Save each answer beside the results. This comes last, so a run that stops early is simply done again.&#xA;out_Messages = new System.Collections.Generic.List&lt;string&gt;();&#xA;out_Overrides = 0;&#xA;var output = Newtonsoft.Json.Linq.JToken.Parse(in_Output);&#xA;var checks = output as Newtonsoft.Json.Linq.JArray;&#xA;if (checks == null) throw new System.Exception(&quot;record_review.py failed: &quot; + output[&quot;error&quot;]);&#xA;if (checks.Count != in_Reviews.Count) throw new System.Exception(&quot;record_review.py checked &quot; + checks.Count + &quot; answers, not &quot; + in_Reviews.Count);&#xA;System.IO.Directory.CreateDirectory(in_ReviewsFolder);&#xA;for (int n = 0; n &lt; in_Reviews.Count; n++)&#xA;{&#xA;    var review = Newtonsoft.Json.Linq.JObject.Parse(in_Reviews[n]);&#xA;    bool isOverride = (bool)checks[n][&quot;override&quot;];&#xA;    string details = checks[n][&quot;details&quot;].ToString(), reference = review[&quot;reference&quot;].ToString();&#xA;    review[&quot;override&quot;] = isOverride;&#xA;    if (isOverride) out_Overrides++;&#xA;    System.IO.File.WriteAllText(System.IO.Path.Combine(in_ReviewsFolder, reference.Replace(&quot;|&quot;, &quot;_line_&quot;) + &quot;.json&quot;), review.ToString(), new System.Text.UTF8Encoding(false));&#xA;    out_Messages.Add(reference + &quot;: &quot; + review[&quot;decision&quot;] + (review[&quot;answered_by&quot;].ToString() == &quot;&quot; ? &quot;&quot; : &quot;, answered by &quot; + review[&quot;answered_by&quot;]) + (details == &quot;&quot; ? &quot;&quot; : &quot;. &quot; + details));&#xA;}&#xA;" DisplayName="Save the answers" Language="CSharp" sap2010:WorkflowViewState.IdRef="InvokeCode_c_18">
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_Reviews">[reviews]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Output">[output]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ReviewsFolder">[reviewsFolder]</InArgument>
+        <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_Messages">[saved]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="out_Overrides">[overrideCount]</OutArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Log each answer" sap:VirtualizedContainerService.HintSize="400,200" Values="[saved]" sap2010:WorkflowViewState.IdRef="ForEach_20">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="message" />
+          </ActivityAction.Argument>
+  <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_21">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log the answer" sap2010:WorkflowViewState.IdRef="LogMessage_19" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[message]" />
+  </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+  </Sequence>
+      </If.Then>
+    </If>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Log what was not used" sap:VirtualizedContainerService.HintSize="400,200" Values="[notUsed.Concat(unusable)]" sap2010:WorkflowViewState.IdRef="ForEach_25">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="problem" />
+          </ActivityAction.Argument>
+  <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_26">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log why" sap2010:WorkflowViewState.IdRef="LogMessage_24" sap:VirtualizedContainerService.HintSize="416,175" Level="Warn" Message="[&quot;NOT USED. &quot; + problem]" />
+  </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:LogMessage DisplayName="Log end" sap2010:WorkflowViewState.IdRef="LogMessage_27" sap:VirtualizedContainerService.HintSize="416,175" Level="Info" Message="[&quot;DenialReviewer finished: &quot; + reviews.Count.ToString + &quot; closed by a person, &quot; + already.ToString + &quot; already recorded, &quot; + waiting.ToString + &quot; still open. Overrides: &quot; + overrideCount.ToString]" />
+  </Sequence>
+</Activity>

@@ -1,6 +1,6 @@
 # EOB Denial Automation (UiPath)
 
-A UiPath dispatcher, performer and reporter that take EOB PDFs to worked denials. The dispatcher reads each PDF with Document Understanding and queues its claim lines. The performer runs a denial agent on each line: rules or a local AI model choose the action, and code writes the note from a template. Whatever needs a person goes to Action Center. The reporter emails an Excel workbook of the results and lists what has to be processed by hand. All data is fake.
+A UiPath dispatcher, performer, reviewer and reporter that take EOB PDFs to worked denials. The dispatcher reads each PDF with Document Understanding and queues its claim lines. The performer runs a denial agent on each line: rules or a local AI model choose the action, and code writes the note from a template. Whatever needs a person goes to Action Center. The reviewer saves what they decided. The reporter emails an Excel workbook of the results and lists what has to be processed by hand. All data is fake.
 
 It builds on two other repos:
 
@@ -11,6 +11,7 @@ It builds on two other repos:
 |---|---|---|---|
 | `DenialDispatcher` | dispatcher, REFramework | one PDF | Document Understanding reads the EOB. Code cleans the values, checks that the lines add up to the claim totals, and adds one `DenialLines` queue item per claim line. |
 | `WorkDenials` | performer, REFramework | one queue item (one claim line) | Runs `work_line.py` on the line and acts on the result. |
+| `DenialReviewer` | reviewer, one sequence | no transactions | Reads the finished Action Center tasks and saves each answer next to the result. |
 | `DenialReporter` | reporter, one sequence | no transactions | Reads the queue and the saved results, fills in an Excel template and emails it from Outlook. |
 
 ## Running the dispatcher again
@@ -41,6 +42,23 @@ To work a failed line again, use **Retry Item** on it in Orchestrator. There's n
 
 `WorkDenials` starts with `python work_line.py --check`. If Ollama is down or the model is missing, the job stops before it takes a line, and it checks again after every system exception.
 
+## What people decided
+
+Creating a task doesn't make the robot wait. `DenialReviewer` runs later and saves each answer to `robot_data\reviews`, one file per claim line, with the decision, the comment, who answered and when.
+
+- **It only reads from Orchestrator.** Tasks and queue items stay as they are.
+- **It is safe to rerun.** An answer that is already saved is skipped.
+- **A retried line needs a new answer.** Each task carries the ID of its queue item, so an answer for an earlier try isn't used for a later one. Tasks made before that was added have no ID, so only the newest one for the line counts.
+- **The queue item stays Failed.** `reviews` and the report are the record of what was decided.
+
+**Mistakes can become test cases.** The decision task asks "Could the robot have known?" If the reviewer says Yes, the model made the choice and the reviewer picked a different action, the line is added to `robot_data\overrides_to_add.csv`. From the agent repo, this adds those lines to its permanent test cases:
+
+```powershell
+cd C:\Users\YourName\Projects\eob-denial-agent
+Get-Content ..\uipath-eob-denial-automation\robot_data\overrides_to_add.csv -Encoding UTF8 | Select-Object -Skip 1 | Add-Content overrides.csv -Encoding UTF8
+python add_cases.py
+```
+
 ## The report
 
 The email opens with what needs a person, and why. The workbook has four sheets: Summary, Needs a person, Notes to read, and All lines.
@@ -53,16 +71,18 @@ The email opens with what needs a person, and why. The workbook has four sheets:
 | PDF not read | Yes: run `DenialDispatcher` again, or enter it by hand. These never reach the queue, so the reporter looks for PDFs with no saved result. |
 | Check before use | A quick read. There is a note to send, or the model chose the action. |
 | Settled by rules | No review. The action still has to be entered in the billing system. |
+| Open from an earlier report | Yes. Nobody has answered the task yet. |
+| Closed by a person | No more review. The action still has to be entered in the billing system. |
 
-- **It is safe to rerun.** Each report covers only what earlier emails didn't, so a second run sends nothing. A line put back with **Retry Item** is reported again once it finishes. If the job stops between sending and saving its list, the next run repeats that report.
+- **It is safe to rerun.** Each report covers only what earlier emails didn't, so a second run sends nothing. The exception is a task nobody has answered: its line comes back once a day, with how long it has been open. A line put back with **Retry Item** is reported again once it finishes. If the job stops between sending and saving its list, the next run repeats that report.
 - **It only reads the queue,** so it never takes work from `WorkDenials`.
 - **`SendEmail` starts as FALSE.** The workbook and the email text are saved to `robot_data\reports` and nothing is sent.
 - **The look is in `Data\Report_Template.xlsx`.** Change colors and widths there, but keep the sheet names and column order. Excel doesn't have to be installed on the robot's PC.
-- **Patient names are in the workbook, not in the email text.**
+- **Patient and reviewer names are in the workbook, not in the email text.**
 
 ## Status
 
-**All three projects run end to end on an attended robot,** started from Studio 27.0.208, with real Document Understanding, a real Orchestrator queue, the local model, Action Center and Outlook.
+**The dispatcher, performer and reporter run end to end on an attended robot,** started from Studio 27.0.208, with real Document Understanding, a real Orchestrator queue, the local model, Action Center and Outlook.
 
 **The full set of 14 sample PDFs has been run,** two scans included. `scripts/check_run.py` compared the saved files with the agent repo's answer keys:
 
@@ -104,7 +124,11 @@ Tested outside Studio: all 14 EOBs (81 lines) through the code steps, all 130 te
 
 The report was also tested outside Studio on 130 worked lines, plus failed lines, retries, a lost result and an unread PDF.
 
-Not run yet in UiPath: the 49 generated denials, a "Fix the note" task from a flagged note, and an unattended robot.
+**`DenialReviewer` ran once in UiPath, on December 29, 2026.** It took 12 seconds and read 3 tasks and 83 queue items. It saved 1 answer, skipped 1 that was for an earlier try, and left 1 task open. The saved answer was a test entry.
+
+`DenialReviewer` and the report changes that go with it were also tested outside Studio, using real tasks from Action Center plus made-up ones: retried lines, duplicate tasks, unanswered tasks and reruns.
+
+Not run yet in UiPath: a rerun of `DenialReviewer`, saving an override, the updated task form, the updated report, the 49 generated denials, a "Fix the note" task from a flagged note, and an unattended robot.
 
 ## Setup
 
@@ -128,7 +152,7 @@ python work_line.py --check
 python work_line.py --sample "EOB_01_Acme.pdf|1"
 ```
 
-**3. Orchestrator.** In the `Shared` folder, add a queue named `DenialLines` with **Enforce unique references** on, **Auto Retry** on and **Max # of retries** 2. Give the robot's account permission to create tasks in that folder.
+**3. Orchestrator.** In the `Shared` folder, add a queue named `DenialLines` with **Enforce unique references** on, **Auto Retry** on and **Max # of retries** 2. Give the robot's account permission to view and create tasks in that folder.
 
 **4. Open each project in Studio** and let it restore packages. Then check it:
 
@@ -138,25 +162,25 @@ uip login
 uip rpa validate --project-dir DenialDispatcher
 ```
 
-Repeat for `WorkDenials` and `DenialReporter`. If a package version isn't found, pick the nearest one in Manage Packages.
+Repeat for `WorkDenials`, `DenialReviewer` and `DenialReporter`. If a package version isn't found, pick the nearest one in Manage Packages.
 
 **5. Change the folder locations.** They are all on the Settings sheet of `Data\Config.xlsx`, one file in each project. None are in the workflows.
 
-If you used the layout in step 1, open each file and use Replace All to swap `C:\Users\Joshua\Projects` for your own folder. Otherwise, set each one:
+If you used the layout in step 1, open each file and use Replace All to swap `C:\Users\Joshua\Projects` for your own folder. Then set `InputFolder` by hand in `DenialDispatcher` and `DenialReporter`, because it points outside that folder and Replace All won't change it. If you used a different layout, set each one:
 
-| Setting | `DenialDispatcher` | `WorkDenials` | `DenialReporter` | Points to |
-|---|---|---|---|---|
-| `InputFolder` | yes | | yes | The PDFs to process. Must already exist. |
-| `ExtractedFolder` | yes | | yes | `robot_data\extracted` in this repo |
-| `FactsFile` | yes | | | `denial_test_lines.csv` in the agent repo |
-| `AgentFolder` | | yes | | Your copy of the agent repo |
-| `PythonExe` | | yes | | `.venv\Scripts\python.exe` in the agent repo |
-| `RunFolder` | | yes | | `robot_data\run` in this repo |
-| `ResultsFolder` | | yes | yes | `robot_data\results` in this repo |
-| `ReportFolder` | | | yes | `robot_data\reports` in this repo |
+| Setting | `DenialDispatcher` | `WorkDenials` | `DenialReviewer` | `DenialReporter` | Points to |
+|---|---|---|---|---|---|
+| `InputFolder` | yes | | | yes | The PDFs to process. Must already exist. |
+| `ExtractedFolder` | yes | | | yes | `robot_data\extracted` in this repo |
+| `FactsFile` | yes | | | | `denial_test_lines.csv` in the agent repo |
+| `AgentFolder` | | yes | yes | | Your copy of the agent repo |
+| `PythonExe` | | yes | yes | | `.venv\Scripts\python.exe` in the agent repo |
+| `RunFolder` | | yes | | | `robot_data\run` in this repo |
+| `ResultsFolder` | | yes | yes | yes | `robot_data\results` in this repo |
+| `ReportFolder` | | | | yes | `robot_data\reports` in this repo |
 
-- **A setting used by two projects must match in both.** If `InputFolder` differs, the report lists PDFs as not read when they were.
-- The robots create the `robot_data` folders themselves.
+- **A setting used by more than one project must match in all of them.** If `InputFolder` differs, the report lists PDFs as not read when they were.
+- The robots create the `robot_data` folders themselves. `reviews` is always next to `results`.
 - Save and close each file before you run. An open workbook can block the robot, and unsaved changes aren't used.
 
 **Also change the Document Understanding settings.** These are the only account settings inside a workflow, because UiPath stores them in the activity. Two activities in `DenialDispatcher\Workflows\ReadEOB.xaml` point at my UiPath account:
@@ -170,7 +194,7 @@ Your project needs an Explanation of Benefits group with Claim Number, Member ID
 
 **7. Close Studio before `WorkDenials`.** The model needs about 7 GB, and memory was already 93% full in earlier runs. Publish the project and start it from Assistant or Orchestrator.
 
-**8. Run `DenialReporter`.** With `SendEmail` FALSE it needs no mail setup. To send:
+**8. Run `DenialReviewer`, then `DenialReporter`.** Answer a task in Action Center first to see it closed in the report. With `SendEmail` FALSE it needs no mail setup. To send:
 
 - Set up classic Outlook on the robot's PC, signed in to the account that sends the report. The new Outlook app doesn't work with this activity. If classic Outlook opens an old mailbox, make a new profile and set it as the default, because the robot uses the default profile.
 - Add a Text asset named `DenialReportTo` to the `Shared` folder with who gets the report. Separate addresses with `;`.
@@ -194,7 +218,8 @@ The PDFs only contain CO-97 denials. Set `LoadTestLines` to TRUE in the dispatch
 ## Limits
 
 - **Facts come from a file.** An EOB doesn't say whether an authorization is on file or which modifier was right. The dispatcher reads those from `denial_test_lines.csv` in the agent repo. A real version would get them from the billing system.
-- **Nothing collects the reviewer's answer.** Tasks are created and the robot moves on. Edits stay in Action Center, and the report lists a line once, without following up on whether it was handled.
+- **Answers are saved, not acted on.** Nothing enters the reviewer's decision in a billing system or sends the corrected note.
+- **Answers are read on a run, not right away.** `DenialReviewer` has to run before the reporter for the report to show them.
 - **Sending needs classic Outlook** and a signed-in user. Without either, the Microsoft 365 activities are the replacement for that one step.
 - **The report is a plain email attachment.** With real patient data it would need encryption, or a link to a secured folder.
 - **Routine notes are only saved,** in `robot_data\results`. Someone still has to read them before they go out.
